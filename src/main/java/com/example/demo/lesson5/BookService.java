@@ -54,6 +54,22 @@ public class BookService {
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "책을 찾을 수 없습니다."));
 	}
 
+	public Book patch(Long id, BookPatchRequest request) {
+		Book book = findById(id);  // 없으면 여기서 404
+
+		// 규칙: 제목을 보냈다면 빈칸이면 안 됨 (안 보낸 건 OK)
+		if (request.title() != null) {
+			if (request.title().isBlank()) {
+				throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "제목은 빈칸일 수 없습니다.");
+			}
+			book.setTitle(request.title());
+		}
+		if (request.author() != null) {
+			book.setAuthor(request.author());
+		}
+		return book;
+	}
+
 	public void delete(Long id) {
 		if (!bookRepository.deleteById(id)) {
 			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "책을 찾을 수 없습니다.");

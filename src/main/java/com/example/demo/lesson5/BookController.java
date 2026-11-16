@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -55,6 +56,12 @@ public class BookController {
 	@GetMapping("/{id}")
 	public Book findById(@PathVariable Long id) {
 		return bookService.findById(id);
+	}
+
+	// PATCH /lesson5/books/1  → 보낸 칸만 수정
+	@PatchMapping("/{id}")
+	public Book patch(@PathVariable Long id, @RequestBody BookPatchRequest request) {
+		return bookService.patch(id, request);
 	}
 
 	// DELETE /lesson5/books/1  → 204 No Content

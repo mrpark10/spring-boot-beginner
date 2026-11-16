@@ -19,7 +19,7 @@
 |---|---|---|---|
 | **C**reate | 만들기 | 게시글 올리기 | **POST** |
 | **R**ead | 읽기 | 피드 보기 | **GET** |
-| **U**pdate | 고치기 | 게시글 수정 | **PUT** |
+| **U**pdate | 고치기 | 게시글 수정 | **PUT** (전체) / **PATCH** (일부) |
 | **D**elete | 지우기 | 게시글 삭제 | **DELETE** |
 
 **거의 모든 앱 기능이 이 4개의 조합**이에요. 이것만 알면 웬만한 서버는 만들 수 있어요!
@@ -31,7 +31,8 @@
 POST    /lesson4/todos      → 할 일 만들기
 GET     /lesson4/todos      → 할 일 전부 보기
 GET     /lesson4/todos/1    → 1번 할 일 보기
-PUT     /lesson4/todos/1    → 1번 할 일 고치기
+PUT     /lesson4/todos/1    → 1번 할 일 통째로 고치기
+PATCH   /lesson4/todos/1    → 1번 할 일 일부만 고치기
 DELETE  /lesson4/todos/1    → 1번 할 일 지우기
 ```
 
@@ -222,7 +223,73 @@ public ResponseEntity<Todo> update(@PathVariable Long id, @RequestBody TodoReque
 
 ---
 
-### 4-6. [D] 지우기 — `DELETE /{id}`
+### 4-6. [U] 일부만 고치기 — `PATCH /{id}` 🆕
+
+PUT 은 **통째로 갈아끼우기**, PATCH 는 **보낸 것만 바꾸기**예요.
+
+👕 **비유**
+- **PUT** = 옷을 **한 벌 통째로** 갈아입기. 바지를 안 챙겨오면? 바지 없이 나가요 😱
+- **PATCH** = **셔츠만** 갈아입기. 바지는 그대로
+
+#### 실제로 해보면 (1번: `{"title":"스프링 공부하기","done":true}` 상태에서)
+| 요청 | 결과 |
+|---|---|
+| `PATCH` `{"title":"스프링 복습하기"}` | `{"title":"스프링 복습하기", "done": true}` ← done **그대로** ✅ |
+| `PUT` `{"done": true}` | `{"title": null, "done": true}` ← title 이 **사라짐** 😱 |
+| `PUT` `{"title":"새 제목"}` | **400 에러** (아래 설명) |
+
+#### 📄 TodoPatchRequest.java — PATCH 전용 주문서
+```java
+public record TodoPatchRequest(String title, Boolean done) {
+}
+```
+`TodoRequest` 와 딱 하나 달라요: **`boolean` → `Boolean`** (대문자!)
+
+| 타입 | 값을 안 보내면 | PATCH 에 쓸 수 있나? |
+|---|---|---|
+| `boolean` (소문자) | `null` 을 못 담음 → 스프링 부트 4 는 **400 에러** | ❌ "안 보냈음" 을 표현 못 함 |
+| `Boolean` (대문자) | `null` 이 들어감 | ✅ `null` = "안 보냈으니 그대로 둬" |
+
+> 💡 그래서 위 표에서 `PUT {"title":"새 제목"}` 이 400 이었던 거예요.
+> `TodoRequest` 의 `done` 은 소문자 `boolean` 이라, 안 보내면 "값이 없어요!" 하고 거절해요.
+
+#### 컨트롤러 코드
+```java
+@PatchMapping("/{id}")
+public ResponseEntity<Todo> patch(@PathVariable Long id, @RequestBody TodoPatchRequest request) {
+    for (Todo todo : todos) {
+        if (todo.getId().equals(id)) {
+            if (request.title() != null) {     // 보냈을 때만
+                todo.setTitle(request.title());
+            }
+            if (request.done() != null) {      // 보냈을 때만
+                todo.setDone(request.done());
+            }
+            return ResponseEntity.ok(todo);
+        }
+    }
+    return ResponseEntity.notFound().build();
+}
+```
+
+| 줄 | 쉬운 설명 |
+|---|---|
+| `@PatchMapping("/{id}")` | **PATCH** 방식 주문 담당 |
+| `if (request.title() != null)` | 제목을 **보냈으면** 바꾸고, 안 보냈으면(null) **건너뛰기** |
+
+#### 🤔 PUT 과 PATCH, 뭘 써요?
+| 상황 | 추천 |
+|---|---|
+| 프로필 수정 화면처럼 **모든 칸을 한 번에** 저장 | PUT |
+| 체크박스 하나, 좋아요 하나처럼 **일부만** 변경 | **PATCH** |
+| 실무에서 더 많이 쓰는 것 | **PATCH** (실수로 데이터 날릴 일이 적어서) |
+
+> ⚠️ PATCH 의 한계: `null` 을 "안 보냄" 으로 쓰니까, **"값을 진짜 null 로 지우고 싶다"** 는 표현이 안 돼요.
+> 그럴 땐 빈 문자열을 쓰거나, 지우기 전용 API 를 따로 만들어요. (지금은 몰라도 돼요!)
+
+---
+
+### 4-7. [D] 지우기 — `DELETE /{id}`
 
 ```java
 @DeleteMapping("/{id}")
@@ -259,8 +326,11 @@ public ResponseEntity<Void> delete(@PathVariable Long id) {
 | 3 | GET 전체 | 2개 목록 |
 | 4 | GET 1번 | 1번만 |
 | 5 | PUT 1번 | `"done": true` 로 바뀜 |
-| 6 | DELETE 1번 | **204** |
-| 7 | GET 1번 | **404** (지웠으니까!) |
+| 6 | PATCH 1번 (제목만) | 제목만 바뀌고 `done` 은 그대로 |
+| 7 | PUT 2번 (done 만) | `title` 이 **null** 로 덮어써짐 |
+| 8 | PUT 2번 (title 만) | **400** (`boolean` 은 null 불가) |
+| 9 | DELETE 1번 | **204** |
+| 10 | GET 1번 | **404** (지웠으니까!) |
 
 > 💡 서버를 껐다 켜면 데이터가 사라져서 번호가 다시 1부터 시작해요.
 

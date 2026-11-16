@@ -6,6 +6,7 @@ import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -21,7 +22,8 @@ import org.springframework.web.bind.annotation.RestController;
  *   C reate  → POST    /todos        새로 만들기
  *   R ead    → GET     /todos        전체 조회
  *              GET     /todos/{id}   하나 조회
- *   U pdate  → PUT     /todos/{id}   수정
+ *   U pdate  → PUT     /todos/{id}   전체 수정
+ *              PATCH   /todos/{id}   일부 수정
  *   D elete  → DELETE  /todos/{id}   삭제
  *
  * 주소(/todos)는 같고, "HTTP 메서드"(GET/POST/PUT/DELETE)로 동작을 구분하는 게 핵심!
@@ -88,6 +90,32 @@ public class Lesson4Controller {
 			if (todo.getId().equals(id)) {
 				todo.setTitle(request.title());
 				todo.setDone(request.done());
+				return ResponseEntity.ok(todo);
+			}
+		}
+		return ResponseEntity.notFound().build();
+	}
+
+	/*
+	 * [U] 일부 수정 — PATCH /lesson4/todos/1
+	 *
+	 * PUT 과 차이:
+	 *   PUT   → 전체 교체. 안 보낸 값도 덮어써요. (title 을 안 보내면 null 이 됨)
+	 *   PATCH → 보낸 값만 바꿔요. 안 보낸 값(null)은 그대로 둬요.
+	 *
+	 * 예) PATCH /lesson4/todos/1  {"done": true}
+	 *     → 제목은 그대로, 완료 여부만 true 로
+	 */
+	@PatchMapping("/{id}")
+	public ResponseEntity<Todo> patch(@PathVariable Long id, @RequestBody TodoPatchRequest request) {
+		for (Todo todo : todos) {
+			if (todo.getId().equals(id)) {
+				if (request.title() != null) {     // 보냈을 때만 바꾸기
+					todo.setTitle(request.title());
+				}
+				if (request.done() != null) {
+					todo.setDone(request.done());
+				}
 				return ResponseEntity.ok(todo);
 			}
 		}
