@@ -1,0 +1,117 @@
+### =====================================================
+### API 테스트 파일 (IntelliJ HTTP Client)
+### 서버를 먼저 실행한 뒤, 각 요청 왼쪽의 ▶ 버튼을 누르세요.
+### 결과는 아래 창에 나옵니다. (### 은 요청 구분선)
+### =====================================================
+
+
+### ----- 1강: 요청 받고 응답하기 -----
+
+GET http://localhost:8080/lesson1/hello
+
+###
+GET http://localhost:8080/lesson1/users/철수
+
+###
+GET http://localhost:8080/lesson1/search?keyword=스프링&page=2
+
+
+### ----- 2강: JSON 응답 -----
+
+GET http://localhost:8080/lesson2/student
+
+###
+GET http://localhost:8080/lesson2/students
+
+
+### ----- 3강: 상태코드 -----
+
+# 정상 → 200
+GET http://localhost:8080/lesson3/bmi?height=175&weight=70
+
+###
+# 잘못된 입력 → 400
+GET http://localhost:8080/lesson3/bmi?height=0&weight=70
+
+
+### ----- 4강: CRUD (위에서부터 순서대로 눌러보세요) -----
+
+# 만들기
+POST http://localhost:8080/lesson4/todos
+Content-Type: application/json
+
+{
+  "title": "스프링 공부하기",
+  "done": false
+}
+
+###
+# 하나 더 만들기
+POST http://localhost:8080/lesson4/todos
+Content-Type: application/json
+
+{
+  "title": "과제 제출하기",
+  "done": false
+}
+
+###
+# 전체 조회
+GET http://localhost:8080/lesson4/todos
+
+###
+# 1번 조회
+GET http://localhost:8080/lesson4/todos/1
+
+###
+# 1번 수정 (완료 처리)
+PUT http://localhost:8080/lesson4/todos/1
+Content-Type: application/json
+
+{
+  "title": "스프링 공부하기",
+  "done": true
+}
+
+###
+# 1번 삭제 → 204
+DELETE http://localhost:8080/lesson4/todos/1
+
+###
+# 삭제된 1번 다시 조회 → 404
+GET http://localhost:8080/lesson4/todos/1
+
+
+### ----- 5강: 계층 구조 -----
+
+# 만들기 → 201
+POST http://localhost:8080/lesson5/books
+Content-Type: application/json
+
+{
+  "title": "자바의 정석",
+  "author": "남궁성"
+}
+
+###
+# 제목 없이 만들기 → 400
+POST http://localhost:8080/lesson5/books
+Content-Type: application/json
+
+{
+  "title": "",
+  "author": "익명"
+}
+
+###
+GET http://localhost:8080/lesson5/books
+
+###
+GET http://localhost:8080/lesson5/books/1
+
+###
+# 없는 책 → 404
+GET http://localhost:8080/lesson5/books/999
+
+###
+DELETE http://localhost:8080/lesson5/books/1
