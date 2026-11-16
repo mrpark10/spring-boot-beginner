@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
  *   404 Not Found    → 찾는 게 없음
  *   500 Server Error → 서버 코드가 터짐 (서버 잘못)
  *
- * Flutter 앱에서 response.statusCode 로 확인하던 그 숫자예요.
+ * 클라이언트는 이 숫자 하나로 성공/실패를 먼저 판단합니다.
  *
  * 지금까지처럼 그냥 return 하면 항상 200 입니다.
  * 상태코드를 직접 정하고 싶으면 ResponseEntity 로 감싸서 돌려줍니다.

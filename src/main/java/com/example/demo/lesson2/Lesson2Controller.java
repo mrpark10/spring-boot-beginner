@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
  * ===== 2강: JSON으로 응답하기 =====
  *
  * 1강에서는 문자열(String)만 돌려줬죠.
- * 하지만 앱(Flutter)이나 웹 프론트는 보통 JSON 형식의 데이터를 받습니다.
+ * 하지만 앱이나 웹 프론트는 보통 JSON 형식의 데이터를 받습니다.
  *
  *   {"name": "철수", "school": "대마고", "grade": 1}
  *

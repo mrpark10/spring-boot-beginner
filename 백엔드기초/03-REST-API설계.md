@@ -125,7 +125,7 @@ POST /orders/5/cancel        ← 주문 취소 (동작이 복잡할 때)
 > 👉 만드는 법은 [08. 예외 처리와 검증](08-예외처리와검증.md)
 
 ### 이름 짓기
-- JSON 키는 **camelCase** 가 자바/다트와 잘 맞아요: `createdAt`, `userId`
+- JSON 키는 **camelCase** 가 자바 필드 이름과 그대로 맞아서 편해요: `createdAt`, `userId` (snake_case 를 쓰는 팀도 있으니 **팀 규칙을 하나로 통일**)
 - 날짜는 **ISO-8601** 문자열: `"2026-11-16T10:00:00"` (또는 `+09:00` 붙이기)
 - 불리언은 `is`/`has` 없이 형용사로도 OK: `"done": true`, `"active": false`
 

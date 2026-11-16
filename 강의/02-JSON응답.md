@@ -25,7 +25,7 @@
 📋 **비유**: 문장 = 편지 / JSON = **표로 정리된 신청서**
 앱은 신청서처럼 "이름 칸", "학교 칸"이 나뉘어 있어야 꺼내 쓰기 편해요.
 
-Flutter 에서 `jsonDecode(response.body)['name']` 으로 꺼내던 그거예요!
+웹·앱·다른 서버 할 것 없이 **거의 모든 API 가 JSON 으로** 데이터를 주고받아요.
 
 ---
 
@@ -82,7 +82,7 @@ public Student student() {
 (뒤에서 **Jackson** 이라는 번역가 라이브러리가 일해요)
 
 ```
-[자바 객체]  ──Jackson 번역──▶  [JSON 글자]  ──인터넷──▶  [Flutter 앱]
+[자바 객체]  ──Jackson 번역──▶  [JSON 글자]  ──인터넷──▶  [클라이언트]
  Student                      {"name":...}
 ```
 
