@@ -5,7 +5,7 @@ macOS 에서 **설치 → 프로젝트 생성 → 첫 API → CRUD → 계층 �
 
 > 📚 **두 갈래로 공부해요**
 > - [`강의/`](강의/00-시작하기.md) — 스프링 부트 **사용법** (코드와 함께, 1~5강)
-> - [`백엔드기초/`](백엔드기초/00-로드맵.md) — 언어와 상관없이 백엔드 개발자가 알아야 할 **기초 지식** (HTTP, DB, 인증, 보안, 배포 등 11개 주제)
+> - [`백엔드기초/`](백엔드기초/00-로드맵.md) — 언어와 상관없이 백엔드 개발자가 알아야 할 **기초 지식** (HTTP, DB, 인증, 보안, 배포, 캐싱, 확장성 등 24개 주제)
 
 | 항목 | 버전 |
 |---|---|
@@ -325,8 +325,8 @@ curl -X POST http://localhost:8080/lesson4/todos \
 | | 03 | [REST API 설계](백엔드기초/03-REST-API설계.md) | URI 규칙, 상태코드 조합, 에러 응답 통일, 페이지네이션, 버전 관리 |
 | 데이터 | 04 | [데이터베이스와 SQL](백엔드기초/04-데이터베이스와SQL.md) | 테이블, PK/FK, SQL CRUD, JOIN, 인덱스, 트랜잭션(ACID), NoSQL |
 | | 05 | [JPA와 ORM](백엔드기초/05-JPA와ORM.md) | 엔티티, JpaRepository, 쿼리 메서드, 변경 감지, 연관관계, **N+1**, DTO |
-| 안전 | 06 | [인증과 인가](백엔드기초/06-인증과인가.md) | 401 vs 403, 세션 vs **JWT**, Access/Refresh 토큰, **BCrypt**, Spring Security |
-| | 07 | [보안 기초](백엔드기초/07-보안기초.md) | HTTPS, SQL 인젝션, XSS, CSRF, **CORS**, 비밀키 관리, IDOR |
+| 안전 | 06 | [인증과 인가](백엔드기초/06-인증과인가.md) | 401 vs 403, 세션 vs **JWT**, Access/Refresh 토큰, **BCrypt**, Spring Security, Basic·API 키·OIDC·SAML |
+| | 07 | [보안 기초](백엔드기초/07-보안기초.md) | HTTPS, SQL 인젝션, XSS, CSRF, **CORS**, 비밀키 관리, IDOR, 해시 알고리즘, TLS, CSP, **OWASP Top 10**, 서버 보안 |
 | | 08 | [예외 처리와 검증](백엔드기초/08-예외처리와검증.md) | `@Valid`, 검증 어노테이션, 커스텀 예외, `@RestControllerAdvice` |
 | 실무 | 09 | [테스트](백엔드기초/09-테스트.md) | 단위/통합 테스트, Given-When-Then, JUnit, AssertJ, Mockito, MockMvc |
 | | 10 | [로깅과 설정](백엔드기초/10-로깅과설정.md) | `@Slf4j`, 로그 레벨, 프로필(local/prod), 설정 우선순위 |
@@ -335,6 +335,15 @@ curl -X POST http://localhost:8080/lesson4/todos \
 | | 13 | [에러 해결과 디버깅](백엔드기초/13-에러해결과디버깅.md) | 스택 트레이스 읽기, 상황별 해결, **IntelliJ 디버거**, 질문하는 법 |
 | | 14 | [Git과 협업](백엔드기초/14-Git과협업.md) | 브랜치 → PR → 리뷰 흐름, 커밋 메시지, 충돌 해결, 백엔드 주의사항 |
 | | 15 | [스프링에 필요한 자바 문법](백엔드기초/15-스프링에필요한자바문법.md) | 기본 문법, int vs Integer, record, 컬렉션, 스트림, Optional |
+| 심화 | 16 | [캐싱](백엔드기초/16-캐싱.md) | `Cache-Control`, **ETag·304**, Redis/Memcached, `@Cacheable`, 캐시 폭주·옛날 데이터 |
+| | 17 | [데이터베이스 심화](백엔드기초/17-데이터베이스심화.md) | B-Tree·복합 인덱스, EXPLAIN, **동시성·락**, 격리 수준, 데드락, **Flyway**, 커넥션 풀 |
+| | 18 | [DB 확장과 NoSQL](백엔드기초/18-DB확장과NoSQL.md) | 레플리케이션, 샤딩, **CAP**, NoSQL 종류(Redis·MongoDB·Neo4j...), Elasticsearch |
+| | 19 | [API 스타일](백엔드기초/19-API스타일.md) | REST vs **GraphQL** vs **gRPC** vs SOAP, OpenAPI(Swagger) |
+| | 20 | [웹 서버와 프록시](백엔드기초/20-웹서버와프록시.md) | **Nginx**, 리버스 프록시, 로드 밸런싱, 502/504, Caddy, CDN |
+| | 21 | [실시간 통신](백엔드기초/21-실시간통신.md) | 숏/롱 폴링, **SSE**, **WebSocket** (스프링 예제 포함) |
+| | 22 | [메시지 브로커](백엔드기초/22-메시지브로커.md) | 동기/비동기, **Kafka vs RabbitMQ**, 멱등성, DLQ, Outbox |
+| | 23 | [아키텍처 패턴](백엔드기초/23-아키텍처패턴.md) | 모놀리스, **마이크로서비스**, SOA, 서버리스, Docker/쿠버네티스, 12 Factor |
+| | 24 | [확장성과 안정성](백엔드기초/24-확장성과안정성.md) | Scale Up/Out, **관측성**(로그·메트릭·트레이스), 서킷 브레이커, 요청 제한, 부하 테스트 |
 
 > 📖 용어·에러 사전(상태코드 전체, 자바 예외, 스프링 에러): [강의/99-용어사전.md](강의/99-용어사전.md)
 
