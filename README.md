@@ -5,9 +5,11 @@ macOS 에서 **설치 → 프로젝트 생성 → 첫 API → CRUD → 계층 �
 
 > 🎨 **프론트엔드도 같이**: [frontend-beginner](https://github.com/mrpark10/frontend-beginner) — HTML 부터 React 까지, 이 저장소의 책 API(lesson5)를 화면에서 호출하는 앱까지 만들어요.
 >
-> 📚 **세 갈래로 공부해요**
+> 📚 **다섯 갈래로 공부해요**
 > - [`자바기초/`](자바기초/00-커리큘럼.md) — 프로그래밍이 처음이라면 **여기부터!** 변수부터 스트림·스레드까지 자바 전체 과정 (24장 + 종합 실습, 장마다 실행 코드)
-> - [`강의/`](강의/00-시작하기.md) — 스프링 부트 **사용법** (코드와 함께, 1~5강)
+> - [`강의/`](강의/00-시작하기.md) — 스프링 부트 **사용법** (1~13강: 요청·JSON·CRUD·계층 → DI·검증·**DB(JPA)**·연관관계·페이징 → 테스트·설정·파일 업로드 + 한 장 요약·종합 실습)
+> - [`데이터베이스/`](데이터베이스/00-커리큘럼.md) — 🆕 **데이터베이스와 SQL** (14장: SELECT·JOIN·서브쿼리·설계·인덱스·트랜잭션·JDBC·JPA·MySQL 실전, 설치 없이 바로 실행하는 **SQL 놀이터**)
+> - [`AWS배포/`](AWS배포/00-커리큘럼.md) — 🆕 **AWS 배포** (12장: 계정 보안·EC2·systemd·RDS·Nginx·HTTPS·Docker·GitHub Actions·S3·운영과 비용 정리)
 > - [`백엔드기초/`](백엔드기초/00-로드맵.md) — 언어와 상관없이 백엔드 개발자가 알아야 할 **기초 지식** (HTTP, DB, 인증, 보안, 배포, 캐싱, 확장성 등 24개 주제)
 
 | 항목 | 버전 |
@@ -210,8 +212,14 @@ spring-demo/
 │   ├── 02-JSON응답.md
 │   ├── 03-상태코드.md
 │   ├── 04-CRUD.md
-│   ├── 05-역할나누기.md
+│   ├── 05-역할나누기.md  ~  13-파일업로드.md
+│   ├── 97-한장요약.md  98-종합실습.md
 │   └── 99-용어사전.md
+├── 데이터베이스/                   ← 🗄️ DB·SQL 과정 (00-커리큘럼 ~ 14, 97·98·99)
+├── AWS배포/                       ← ☁️ AWS 배포 과정 (00-커리큘럼 ~ 12, 97·98·99)
+├── deploy/                       ← 🚀 EC2 설정·systemd·Nginx·배포 스크립트
+├── Dockerfile  docker-compose.yml  .env.example
+├── .github/workflows/ci.yml      ← 🤖 push 할 때마다 자동 테스트
 ├── 백엔드기초/                     ← 📘 백엔드 기초 지식 (00-로드맵부터)
 │   ├── 00-로드맵.md
 │   ├── 01-인터넷과네트워크.md  ~  15-스프링에필요한자바문법.md
@@ -223,10 +231,16 @@ spring-demo/
     │   ├── lesson2/              ← 2강 코드
     │   ├── lesson3/              ← 3강 코드
     │   ├── lesson4/              ← 4강 코드
-    │   └── lesson5/              ← 5강 코드
+    │   ├── lesson5/              ← 5강 코드
+    │   ├── lesson6/ ~ lesson13/  ← 6~13강 코드 (DI, 검증, JPA, 대출, 페이징, 설정, 파일)
+    │   ├── database/             ← 🗄️ SQL 놀이터 + DB 실험 코드
     │   └── javabasics/           ← ☕ 자바 기초 실행 코드 (ch01 ~ ch24, ch99)
     └── resources/
-        └── application.properties ← ⚙️ 서버 설정
+        ├── application.properties       ← ⚙️ 서버 설정 (내 컴퓨터: H2)
+        ├── application-prod.properties  ← ☁️ 운영 설정 (MySQL, 비밀은 환경변수)
+        ├── application-aws.properties   ← ☁️ S3 설정
+        ├── db/migration/                ← 🧱 Flyway 테이블 설계도 (V1, V2)
+        └── sql/                         ← 📝 데이터베이스 과정 SQL 파일
 ```
 
 ---
@@ -243,7 +257,15 @@ spring-demo/
 | 3 | [상태코드](강의/03-상태코드.md) | `lesson3/Lesson3Controller.java` | 200/400/404, `ResponseEntity`, 입력값 검사 |
 | 4 | [CRUD](강의/04-CRUD.md) ⭐ | `lesson4/Todo.java`<br>`lesson4/TodoRequest.java`<br>`lesson4/Lesson4Controller.java` | POST/GET/PUT/DELETE, `@RequestBody`, Lombok |
 | 5 | [역할 나누기](강의/05-역할나누기.md) | `lesson5/Book*.java` (5개) | Controller/Service/Repository, **의존성 주입(DI)**, `Optional`, 예외 |
-| - | [용어 사전](강의/99-용어사전.md) | - | 모르는 단어 찾아보기 |
+| 6 | [DI와 스프링 컨테이너](강의/06-DI와스프링컨테이너.md) | `lesson6/` | 빈, `@Component`, `@Primary`, `@Qualifier`, `@Bean`, 싱글톤 |
+| 7 | [검증과 예외 처리](강의/07-검증과예외처리.md) | `lesson7/` | `@Valid`, `@NotBlank`, 커스텀 예외, `@RestControllerAdvice` |
+| 8 | [DB 연결 — JPA](강의/08-데이터베이스연결JPA.md) ⭐ | `lesson8/`, `db/migration/` | H2, Flyway, `@Entity`, `JpaRepository`, `@Transactional`, 변경 감지 |
+| 9 | [연관관계와 트랜잭션](강의/09-연관관계와트랜잭션.md) | `lesson9/` | `@ManyToOne`, 대출 API, N+1 과 `JOIN FETCH` |
+| 10 | [페이징 · 정렬 · 검색](강의/10-페이징정렬검색.md) | `lesson10/` | `Pageable`, `Page`, 정렬 허용 목록 |
+| 11 | [테스트](강의/11-테스트.md) | `src/test/.../lesson11/` | 단위 테스트, `@DataJpaTest`, MockMvc |
+| 12 | [설정 · 프로필 · 로그](강의/12-설정프로필로그.md) | `lesson12/` | 프로필, 환경변수, `@ConfigurationProperties`, `@Slf4j` |
+| 13 | [파일 업로드](강의/13-파일업로드.md) | `lesson13/` | `MultipartFile`, 안전한 파일 이름, 저장소 교체(로컬 ↔ S3) |
+| - | [한 장 요약](강의/97-한장요약.md) · [종합 실습](강의/98-종합실습.md) · [용어 사전](강의/99-용어사전.md) | - | 핵심 정리 / 예약 기능 만들기 / 모르는 단어 |
 
 ### 강의별 핵심 한 줄
 - **1강** — 주소를 치면 메서드가 실행되고, `return` 한 값이 화면에 나온다
@@ -251,6 +273,14 @@ spring-demo/
 - **3강** — 응답에는 상태코드가 같이 가고, `ResponseEntity` 로 직접 정할 수 있다
 - **4강** — 주소는 하나, **HTTP 방식(GET/POST/PUT/DELETE)** 으로 동작을 구분한다
 - **5강** — 역할을 나누고, 필요한 객체는 `new` 대신 **스프링이 넣어준다**
+- **6강** — 스프링이 만들어 보관하는 객체가 **빈**, 인터페이스로 받으면 구현을 갈아 끼울 수 있다
+- **7강** — 규칙은 **검증 스티커**로, 에러 응답은 **한 곳(고객센터)** 에서 통일한다
+- **8강** — `JpaRepository` 인터페이스만 만들면 DB 저장·조회가 되고, 트랜잭션 안에서 값만 바꾸면 UPDATE 된다
+- **9강** — 여러 표를 바꾸는 일은 **한 트랜잭션**, 목록은 **JOIN FETCH** 로 N+1 을 막는다
+- **10강** — 목록은 **쪽 단위**로, 정렬 칸은 **허용 목록**으로
+- **11강** — 확인은 **테스트 코드**로, `./gradlew test` 한 번에
+- **12강** — 비밀과 환경별 값은 **설정·환경변수**로 코드 밖에
+- **13강** — 파일 이름은 우리가 짓고, 저장소는 **인터페이스**로 감싼다
 
 ---
 
@@ -303,6 +333,7 @@ curl -X POST http://localhost:8080/lesson4/todos \
 > 📄 요청/응답 필드, 에러까지 전부 적은 상세 버전 → **[API명세서.md](API명세서.md)**
 
 > ⚠️ 4~5강은 DB 없이 메모리(List)에 저장해요. **서버를 끄면 데이터가 사라집니다.**
+> 🗄️ 8강부터는 DB(H2 메모리 → 운영은 MySQL)에 저장해요. 6~13강의 API 는 [`requests.http`](requests.http) 에 순서대로 들어 있어요.
 
 ---
 

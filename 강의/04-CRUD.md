@@ -336,11 +336,185 @@ public ResponseEntity<Void> delete(@PathVariable Long id) {
 
 ---
 
+## 6. 🔍 더 깊이
+
+### 6-1. HTTP 메서드 5총사 한눈에
+| 메서드 | CRUD | 주소 예 | 성공 코드 | 몸통(body) | 같은 요청을 두 번 보내면? |
+|---|---|---|---|---|---|
+| `POST` | Create | `/todos` | **201** | 있음 | 두 개 생김 ⚠️ |
+| `GET` | Read | `/todos`, `/todos/1` | 200 | 없음 | 똑같음 |
+| `PUT` | Update(전체) | `/todos/1` | 200 | 있음 (전부) | 똑같음 |
+| `PATCH` | Update(일부) | `/todos/1` | 200 | 있음 (바꿀 것만) | 대개 똑같음 |
+| `DELETE` | Delete | `/todos/1` | **204** | 없음 | 두 번째는 404 |
+
+> 💡 "두 번 보내도 결과가 같다" 를 **멱등성** 이라고 해요. 결제 버튼을 두 번 눌렀을 때 두 번 결제되면 안 되겠죠? POST 는 멱등하지 않아서 조심해야 해요.
+
+### 6-2. 주소 설계 규칙 (REST 스타일)
+| ❌ 이렇게 말고 | ✅ 이렇게 |
+|---|---|
+| `GET /getTodos` | `GET /todos` (동작은 메서드가 말해 줘요) |
+| `POST /todos/create` | `POST /todos` |
+| `POST /deleteTodo?id=1` | `DELETE /todos/1` |
+| `GET /todo/1` (단수) | `GET /todos/1` (복수형 명사) |
+
+→ 주소는 **명사(무엇)**, 동작은 **HTTP 메서드(어떻게)**. 더 자세한 건 [백엔드기초 03. REST API 설계](../백엔드기초/03-REST-API설계.md)
+
+### 6-3. 이 코드의 숨은 문제 3가지 (그래서 다음 강의들이 있어요)
+| 문제 | 무슨 일이? | 해결하는 강의 |
+|---|---|---|
+| 서버를 끄면 데이터가 사라져요 | `List` 는 메모리에만 있어요 | **8강 DB 연결** |
+| 제목이 빈칸이어도 저장돼요 | 검사를 안 해요 | 5강 Service 규칙, **7강 @Valid** |
+| 두 사람이 동시에 만들면 id 가 겹칠 수 있어요 | `nextId++` 는 한 번에 처리되지 않아요 | 7강 `AtomicLong`, 8강 DB 의 AUTO_INCREMENT |
+
+### 6-4. `@RequestBody` 가 JSON 을 객체로 바꾸는 조건
+- 요청 헤더에 `Content-Type: application/json` 이 있어야 해요 (없으면 **415 Unsupported Media Type**)
+- JSON 칸 이름 = record 칸 이름. 다르면 그 칸은 `null`(또는 0/false) 이 돼요
+- JSON 문법이 틀리면 (쉼표 빠짐 등) **400**
+
+---
+
+## 😱 자주 하는 실수
+
+| 증상 | 원인 | 해결 |
+|---|---|---|
+| **415** Unsupported Media Type | `Content-Type: application/json` 헤더 빠짐 | `requests.http` 에 헤더 줄 추가 |
+| **405** Method Not Allowed | 주소는 맞는데 메서드가 틀림 (GET 주소에 POST) | `@PostMapping` 등 확인 |
+| 보낸 값이 전부 `null` | `@RequestBody` 를 빼먹음 / JSON 칸 이름 오타 | 매개변수 앞에 `@RequestBody`, 이름 맞추기 |
+| `id` 를 `Long` 으로 비교했는데 못 찾음 | `todo.getId() == id` 로 비교 | **`equals`** 로 비교 (자바기초 13장 — `Long` 은 객체!) |
+| PUT 했더니 안 보낸 칸이 사라짐 | PUT 은 "전체 교체" | 일부만 바꿀 땐 PATCH |
+| 반복문 안에서 `remove` 하다가 에러 | `ConcurrentModificationException` | `removeIf` 사용 (자바기초 15장) |
+
+---
+
 ## ✏️ 연습 문제 (= 방명록 과제!)
-이 Todo 코드를 **보면서** 방명록을 만들어 보세요.
+
+**1.** 이 Todo 코드를 **보면서** 방명록을 만들어 보세요.
 - `Guestbook` (id, name, message)
 - `GuestbookRequest` (name, message)
 - `GuestbookController` — `/guestbook` 주소로 CRUD 전부
+
+<details>
+<summary>정답 보기</summary>
+
+```java
+// Guestbook.java
+@Getter
+@Setter
+@AllArgsConstructor
+public class Guestbook {
+    private Long id;
+    private String name;
+    private String message;
+}
+
+// GuestbookRequest.java
+public record GuestbookRequest(String name, String message) {
+}
+
+// GuestbookController.java
+@RestController
+@RequestMapping("/guestbook")
+public class GuestbookController {
+
+    private final List<Guestbook> entries = new ArrayList<>();
+    private long nextId = 1;
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public Guestbook create(@RequestBody GuestbookRequest request) {
+        Guestbook entry = new Guestbook(nextId++, request.name(), request.message());
+        entries.add(entry);
+        return entry;
+    }
+
+    @GetMapping
+    public List<Guestbook> findAll() {
+        return entries;
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Guestbook> findOne(@PathVariable Long id) {
+        return entries.stream()
+                .filter(e -> e.getId().equals(id))
+                .findFirst()
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Guestbook> update(@PathVariable Long id, @RequestBody GuestbookRequest request) {
+        for (Guestbook e : entries) {
+            if (e.getId().equals(id)) {
+                e.setName(request.name());
+                e.setMessage(request.message());
+                return ResponseEntity.ok(e);
+            }
+        }
+        return ResponseEntity.notFound().build();
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        return entries.removeIf(e -> e.getId().equals(id))
+                ? ResponseEntity.noContent().build()
+                : ResponseEntity.notFound().build();
+    }
+}
+```
+`findOne` 은 스트림 + Optional 로 짧게 써 봤어요 (자바기초 20·21장). 반복문 버전도 정답이에요.
+</details>
+
+**2.** `GET /lesson4/todos?done=true` 처럼 **완료된 것만** 거르는 기능을 `findAll` 에 추가하세요. (`done` 을 안 보내면 전부)
+
+<details>
+<summary>정답 보기</summary>
+
+```java
+@GetMapping
+public List<Todo> findAll(@RequestParam(required = false) Boolean done) {
+    if (done == null) {
+        return todos;
+    }
+    return todos.stream()
+            .filter(todo -> todo.isDone() == done)
+            .toList();
+}
+```
+`boolean` 은 `null` 이 될 수 없어서 "안 보냄" 을 표현하려고 **`Boolean`** 을 썼어요.
+</details>
+
+**3.** `DELETE /lesson4/todos` (id 없음) 로 **완료된 할 일만 한꺼번에** 지우고, 지운 개수를 `{"deleted": 2}` 로 돌려주세요.
+
+<details>
+<summary>정답 보기</summary>
+
+```java
+@DeleteMapping
+public Map<String, Integer> deleteDone() {
+    int before = todos.size();
+    todos.removeIf(Todo::isDone);
+    return Map.of("deleted", before - todos.size());
+}
+```
+</details>
+
+**4.** 다음 요청의 상태코드를 맞혀 보세요. (todos 에는 1번만 있어요)
+① `GET /lesson4/todos/1` ② `GET /lesson4/todos/9` ③ `DELETE /lesson4/todos/1` ④ 다시 `DELETE /lesson4/todos/1` ⑤ `POST /lesson4/todos` 를 Content-Type 없이
+
+<details>
+<summary>정답 보기</summary>
+
+① 200 ② 404 ③ 204 ④ 404 (이미 없어요) ⑤ 415
+</details>
+
+---
+
+## ✅ 정리
+- **C**reate=POST(201) · **R**ead=GET(200) · **U**pdate=PUT/PATCH(200) · **D**elete=DELETE(204)
+- `@RequestBody` = 들어온 JSON → 자바 객체 (2강의 반대 방향)
+- 주소는 복수 명사(`/todos`), 동작은 HTTP 메서드로
+- PUT = 전체 교체, PATCH = 보낸 칸만 (안 보낸 칸은 `null` → 그대로 두기)
+- 지금 코드는 메모리 저장 → 8강에서 **진짜 DB** 로!
 
 ---
 

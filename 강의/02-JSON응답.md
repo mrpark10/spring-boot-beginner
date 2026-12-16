@@ -147,10 +147,149 @@ public Map<String, Object> status() {
 
 ---
 
+## 4. 🔍 더 깊이 — JSON 번역 규칙
+
+### 4-1. 자바 타입 → JSON 모양 표
+| 자바 | JSON | 예 |
+|---|---|---|
+| `String` | 글자 (큰따옴표) | `"철수"` |
+| `int`, `long`, `double` | 숫자 (따옴표 없음) | `17`, `3.5` |
+| `boolean` | `true` / `false` | `true` |
+| `null` | `null` | `null` |
+| record / 클래스 | `{ }` 객체 | `{"name":"철수"}` |
+| `List`, 배열 | `[ ]` 배열 | `[1, 2, 3]` |
+| `Map<String, ?>` | `{ }` 객체 | `{"server":"running"}` |
+| `LocalDate` | 글자 (`년-월-일`) | `"2026-12-16"` |
+
+### 4-2. 그릇 안에 그릇 (중첩)
+```java
+public record Address(String city, String street) {}
+public record Person(String name, Address address, List<String> hobbies) {}
+
+return new Person("철수", new Address("대전", "가정북로"), List.of("축구", "독서"));
+```
+```json
+{
+  "name": "철수",
+  "address": { "city": "대전", "street": "가정북로" },
+  "hobbies": ["축구", "독서"]
+}
+```
+> 💡 자바 객체 모양이 그대로 JSON 모양이 돼요. 화면(앱·웹)이 원하는 JSON 모양을 먼저 정하고, 거꾸로 record 를 설계하면 편해요.
+
+### 4-3. Jackson 은 "무엇" 을 보고 칸 이름을 정할까?
+- **record**: 칸 이름 그대로 (`name`, `school`, `grade`)
+- **클래스**: **getter** 를 보고 정해요. `getName()` → `"name"`, `isDone()` → `"done"`
+  - 그래서 4강의 `Todo` 클래스에는 `@Getter` 가 꼭 필요해요. getter 가 없으면 `{}` 빈 JSON 이 나와요! 😱
+
+### 4-4. 칸 이름을 바꾸고 싶다면
+JSON 규칙은 보통 `camelCase`(`studentName`) 를 써요. 다른 이름이 꼭 필요하면 `@JsonProperty` 를 붙여요.
+```java
+public record Student(@JsonProperty("student_name") String name, String school, int grade) {}
+// → {"student_name":"철수", ...}
+```
+
+### 4-5. 응답 헤더 들여다보기
+`requests.http` 로 요청하면 결과 창 맨 위에 이런 줄이 보여요.
+```http
+HTTP/1.1 200
+Content-Type: application/json
+```
+`Content-Type: application/json` = "**이 상자 안에는 JSON 이 들어 있어요**" 라는 라벨이에요. 앱·웹은 이 라벨을 보고 JSON 으로 읽어요.
+
+---
+
+## 😱 자주 하는 실수
+
+| 증상 | 원인 | 해결 |
+|---|---|---|
+| 응답이 `{}` 로 비어 있음 | 클래스에 getter 가 없음 | `@Getter` 를 붙이거나 record 사용 |
+| `No serializer found for class ...` 에러 | 위와 같은 이유 | 위와 같음 |
+| 숫자가 `"17"` 처럼 따옴표 안에 나옴 | 칸 타입을 `String` 으로 만듦 | 숫자는 `int`/`long` 으로 |
+| 한글이 깨져 보임 | 오래된 브라우저/도구 문제 | 요즘 스프링은 UTF-8 이 기본. `requests.http` 로 확인 |
+| `Map.of` 에 값 11개 넣었더니 에러 | `Map.of` 는 10쌍까지만 | record 를 만들거나 `new HashMap<>()` |
+
+---
+
 ## ✏️ 연습 문제
-1. `record Food(String name, int price)` 를 만들고 `/lesson2/food` 에서 떡볶이 정보를 돌려주세요
-2. `/lesson2/foods` 에서 음식 3개를 목록으로 돌려주세요
-3. `/lesson2/me` 에서 **본인 정보**를 JSON 으로 돌려주세요
+
+**1.** `record Food(String name, int price)` 를 만들고 `/lesson2/food` 에서 떡볶이 정보를 돌려주세요.
+
+<details>
+<summary>정답 보기</summary>
+
+```java
+// Food.java
+public record Food(String name, int price) {
+}
+
+// Lesson2Controller.java 안에
+@GetMapping("/food")
+public Food food() {
+    return new Food("떡볶이", 4500);
+}
+```
+결과: `{"name":"떡볶이","price":4500}`
+</details>
+
+**2.** `/lesson2/foods` 에서 음식 3개를 목록으로 돌려주세요.
+
+<details>
+<summary>정답 보기</summary>
+
+```java
+@GetMapping("/foods")
+public List<Food> foods() {
+    return List.of(
+            new Food("떡볶이", 4500),
+            new Food("김밥", 3000),
+            new Food("라면", 4000)
+    );
+}
+```
+결과는 `[ {...}, {...}, {...} ]` 대괄호 배열이에요.
+</details>
+
+**3.** `/lesson2/me` 에서 본인 정보(이름, 학교, 취미 목록)를 JSON 으로 돌려주세요. 취미는 여러 개예요.
+
+<details>
+<summary>정답 보기</summary>
+
+```java
+public record Me(String name, String school, List<String> hobbies) {
+}
+
+@GetMapping("/me")
+public Me me() {
+    return new Me("박준호", "대덕소프트웨어마이스터고", List.of("코딩", "농구"));
+}
+```
+결과: `{"name":"박준호","school":"...","hobbies":["코딩","농구"]}`
+</details>
+
+**4.** 아래 JSON 을 돌려주려면 record 를 어떻게 만들어야 할까요?
+```json
+{"title": "자바의 정석", "price": 30000, "tags": ["자바", "입문"], "author": {"name": "남궁성"}}
+```
+
+<details>
+<summary>정답 보기</summary>
+
+```java
+public record Author(String name) {}
+public record BookInfo(String title, int price, List<String> tags, Author author) {}
+```
+`{ }` 는 record, `[ ]` 는 List, 안쪽 `{ }` 는 또 다른 record 예요.
+</details>
+
+---
+
+## ✅ 정리
+- 메서드가 **객체를 돌려주면** 스프링(Jackson)이 **JSON 으로 번역**해요
+- `record` = 데이터 그릇 한 줄 정의. 클래스는 **getter** 가 있어야 JSON 이 돼요
+- 객체 → `{ }`, List → `[ ]`, 중첩 객체 → `{ { } }`
+- `Map` 은 급할 때만. 오타를 못 잡아서 실무는 record
+- 응답 라벨: `Content-Type: application/json`
 
 ---
 
