@@ -19,10 +19,23 @@ repositories {
 
 dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+
+	// ===== 6강 ~ 13강, 데이터베이스 과정, AWS 배포 과정에서 추가 =====
+	implementation 'org.springframework.boot:spring-boot-starter-validation'  // 7강: @Valid 입력 검사
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'    // 8강: DB 를 자바 객체로 (JPA)
+	implementation 'org.springframework.boot:spring-boot-starter-flyway'      // 8강: 테이블 설계도(SQL 파일) 자동 실행
+	implementation 'org.springframework.boot:spring-boot-starter-actuator'    // AWS 3장: /actuator/health 헬스 체크
+	implementation 'org.springframework.boot:spring-boot-h2console'           // 8강: 브라우저로 DB 보기 (/h2-console)
+	implementation platform('software.amazon.awssdk:bom:2.61.0')
+	implementation 'software.amazon.awssdk:s3'                                // AWS 11장: S3 파일 저장
+	runtimeOnly 'com.h2database:h2'                  // 내 컴퓨터용 DB (설치 필요 없음, 메모리에 저장)
+	runtimeOnly 'com.mysql:mysql-connector-j'        // 진짜 MySQL / AWS RDS 연결용
+	runtimeOnly 'org.flywaydb:flyway-mysql'          // Flyway 가 MySQL 을 이해하게
 	compileOnly 'org.projectlombok:lombok'
 	developmentOnly 'org.springframework.boot:spring-boot-devtools'
 	annotationProcessor 'org.projectlombok:lombok'
 	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+	testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'  // 11강: @DataJpaTest
 	testCompileOnly 'org.projectlombok:lombok'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 	testAnnotationProcessor 'org.projectlombok:lombok'
@@ -30,4 +43,20 @@ dependencies {
 
 tasks.named('test') {
 	useJUnitPlatform()
+}
+
+// 데이터베이스 과정: ./gradlew -q runSql --args=ch02  → SQL 놀이터 실행
+tasks.register('runSql', JavaExec) {
+	group = 'database'
+	description = 'SQL 놀이터 실행 (예: --args=ch02)'
+	classpath = sourceSets.main.runtimeClasspath
+	mainClass = 'com.example.demo.database.SqlPlayground'
+}
+
+// 데이터베이스 과정의 자바 예제: ./gradlew -q runDb -Pdemo=DbCh12Jdbc
+tasks.register('runDb', JavaExec) {
+	group = 'database'
+	description = 'DB 예제 실행 (예: -Pdemo=DbCh10Index)'
+	classpath = sourceSets.main.runtimeClasspath
+	mainClass = 'com.example.demo.database.' + (project.findProperty('demo') ?: 'DbCh12Jdbc')
 }

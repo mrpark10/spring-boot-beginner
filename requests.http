@@ -162,3 +162,213 @@ Content-Type: application/json
 
 ###
 DELETE http://localhost:8080/lesson5/books/1
+
+
+### ----- 6강: DI 와 스프링 컨테이너 -----
+
+GET http://localhost:8080/lesson6/greet?name=철수
+
+###
+GET http://localhost:8080/lesson6/greet?name=철수&polite=true
+
+###
+# 여러 번 눌러 보세요 — 빈이 하나라서 숫자가 계속 쌓여요
+GET http://localhost:8080/lesson6/count
+
+###
+GET http://localhost:8080/lesson6/beans
+
+
+### ----- 7강: 검증과 예외 처리 -----
+
+# 정상 → 201
+POST http://localhost:8080/lesson7/members
+Content-Type: application/json
+
+{
+  "name": "철수",
+  "email": "chulsoo@example.com",
+  "age": 17
+}
+
+###
+# 같은 이메일 한 번 더 → 409 DUPLICATE_EMAIL
+POST http://localhost:8080/lesson7/members
+Content-Type: application/json
+
+{
+  "name": "가짜 철수",
+  "email": "chulsoo@example.com",
+  "age": 17
+}
+
+###
+# 규칙 3개 위반 → 400 VALIDATION_FAILED + fieldErrors
+POST http://localhost:8080/lesson7/members
+Content-Type: application/json
+
+{
+  "name": "",
+  "email": "not-email",
+  "age": 3
+}
+
+###
+# 없는 회원 → 404 MEMBER_NOT_FOUND
+GET http://localhost:8080/lesson7/members/999
+
+
+### ----- 8강: DB 연결 (JPA) — 콘솔에 찍히는 SQL 도 같이 보세요 -----
+
+GET http://localhost:8080/lesson8/books
+
+###
+GET http://localhost:8080/lesson8/books?keyword=자바
+
+###
+POST http://localhost:8080/lesson8/books
+Content-Type: application/json
+
+{
+  "title": "클린 코드",
+  "author": "로버트 C. 마틴",
+  "price": 33000,
+  "stock": 2
+}
+
+###
+# 가격만 바꾸기 → save() 없이 UPDATE (변경 감지)
+PATCH http://localhost:8080/lesson8/books/1
+Content-Type: application/json
+
+{
+  "price": 27000
+}
+
+###
+# 빈 제목 → 400
+POST http://localhost:8080/lesson8/books
+Content-Type: application/json
+
+{
+  "title": ""
+}
+
+###
+DELETE http://localhost:8080/lesson8/books/5
+
+
+### ----- 9강: 연관관계와 트랜잭션 (위에서부터 순서대로) -----
+
+# 철수(1)가 "데이터베이스 첫걸음"(3, 재고 1권) 대출 → 201
+POST http://localhost:8080/lesson9/loans
+Content-Type: application/json
+
+{
+  "memberId": 1,
+  "bookId": 3
+}
+
+###
+# 영희(2)도 같은 책 → 409 (모두 대출 중)
+POST http://localhost:8080/lesson9/loans
+Content-Type: application/json
+
+{
+  "memberId": 2,
+  "bookId": 3
+}
+
+###
+# 영희는 다른 책 → 201
+POST http://localhost:8080/lesson9/loans
+Content-Type: application/json
+
+{
+  "memberId": 2,
+  "bookId": 1
+}
+
+###
+# join fetch → 콘솔에 SQL 1번
+GET http://localhost:8080/lesson9/loans
+
+###
+# N+1 체험 → 콘솔에 SQL 여러 번 😈
+GET http://localhost:8080/lesson9/loans?slow=true
+
+###
+GET http://localhost:8080/lesson9/members/1/loans
+
+###
+# 반납 → 200, 한 번 더 누르면 409
+POST http://localhost:8080/lesson9/loans/1/return
+
+###
+GET http://localhost:8080/lesson9/loans/overdue
+
+###
+POST http://localhost:8080/lesson9/members
+Content-Type: application/json
+
+{
+  "name": "민수",
+  "email": "minsu@example.com"
+}
+
+
+### ----- 10강: 페이징 · 정렬 · 검색 -----
+
+GET http://localhost:8080/lesson10/books?page=0&size=2
+
+###
+GET http://localhost:8080/lesson10/books?page=1&size=2&sort=price&dir=desc
+
+###
+GET http://localhost:8080/lesson10/books?keyword=조영호
+
+###
+# 허용 안 된 정렬 칸 → 400
+GET http://localhost:8080/lesson10/books?sort=password
+
+###
+GET http://localhost:8080/lesson10/books/cheap?max=25000
+
+
+### ----- 12강: 설정 · 프로필 · 로그 -----
+
+GET http://localhost:8080/lesson12/info
+
+
+### ----- 13강: 파일 업로드 -----
+
+POST http://localhost:8080/lesson13/files
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="file"; filename="cover.png"
+Content-Type: image/png
+
+< ./src/test/resources/sample-cover.png
+--WebAppBoundary--
+
+###
+# 응답의 url 을 복사해서 붙여 넣으세요
+# GET http://localhost:8080/lesson13/files/여기에-key.png
+
+###
+# 이미지가 아닌 파일 → 400
+POST http://localhost:8080/lesson13/files
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="file"; filename="hack.sh"
+Content-Type: text/plain
+
+rm -rf /
+--WebAppBoundary--
+
+
+### ----- AWS 배포: 헬스 체크 -----
+
+GET http://localhost:8080/actuator/health
