@@ -1,0 +1,48 @@
+# =====================================================
+# AWS 배포 10장: CD — main 에 push 하면 EC2 로 자동 배포
+#
+# ⚠️ 이 파일은 "예시" 라서 deploy/ 폴더에 있어요. 쓰려면:
+#   1) EC2 와 비밀값(Secrets) 준비가 끝난 뒤
+#   2) .github/workflows/deploy.yml 로 복사
+#
+# GitHub 저장소 → Settings → Secrets and variables → Actions 에 등록:
+#   EC2_HOST    : EC2 의 공인 IP 또는 도메인
+#   EC2_SSH_KEY : .pem 키 파일의 "내용" 전체
+# =====================================================
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:          # Actions 탭에서 버튼으로도 실행
+
+concurrency: deploy           # 배포가 겹치지 않게 한 번에 하나만
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: 테스트 + jar 만들기
+        run: ./gradlew clean bootJar test
+
+      - name: SSH 키 준비
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/deploy.pem
+          chmod 600 ~/.ssh/deploy.pem
+          ssh-keyscan -H "${{ secrets.EC2_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: EC2 로 배포
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          KEY: /home/runner/.ssh/deploy.pem
+        run: ./deploy/deploy.sh

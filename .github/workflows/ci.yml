@@ -1,0 +1,28 @@
+# =====================================================
+# AWS 배포 10장: CI — push 하거나 PR 을 열면 GitHub 가 자동으로 테스트해요
+# =====================================================
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4   # 의존성 캐시로 빨라져요
+
+      - name: 테스트
+        run: ./gradlew test
+
+      - name: jar 만들기
+        run: ./gradlew bootJar -x test

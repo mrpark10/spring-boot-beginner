@@ -1,0 +1,23 @@
+# =====================================================
+# AWS 배포 6장: systemd 서비스 파일
+# EC2 에서: sudo cp library.service /etc/systemd/system/
+#          sudo systemctl daemon-reload && sudo systemctl enable --now library
+# =====================================================
+[Unit]
+Description=Library Spring Boot API
+After=network.target
+
+[Service]
+User=ec2-user
+WorkingDirectory=/home/ec2-user/app
+# 비밀번호 같은 환경변수는 이 파일에 쓰지 않고 따로 둬요 (권한 600)
+EnvironmentFile=/home/ec2-user/app/app.env
+ExecStart=/usr/bin/java -Xms256m -Xmx512m -jar /home/ec2-user/app/app.jar --spring.profiles.active=${SPRING_PROFILES_ACTIVE}
+# 죽으면 10초 뒤 자동으로 다시 켜기
+Restart=always
+RestartSec=10
+# 스프링이 정상 종료할 시간
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target
