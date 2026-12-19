@@ -372,3 +372,109 @@ rm -rf /
 ### ----- AWS 배포: 헬스 체크 -----
 
 GET http://localhost:8080/actuator/health
+
+
+### ===================================================
+### 스프링 시큐리티 과정 (스프링시큐리티/ 문서)
+### 연습 계정: user@example.com / user1234 (USER), admin@example.com / admin1234 (ADMIN)
+### ===================================================
+
+### [2장] 누구나 → 200
+GET http://localhost:8080/security/public/hello
+
+### [2장] 로그인 없이 → 401 JSON
+GET http://localhost:8080/security/me
+
+### [2장] Basic 로그인 → 200
+GET http://localhost:8080/security/me
+Authorization: Basic user@example.com user1234
+
+### [4장] 회원가입 → 201 (한 번 더 보내면 409)
+POST http://localhost:8080/security/auth/signup
+Content-Type: application/json
+
+{"email": "kim@example.com", "password": "kimpass123", "name": "김구즉"}
+
+### [6장] USER 가 관리자 API → 403
+GET http://localhost:8080/security/admin/users
+Authorization: Basic user@example.com user1234
+
+### [6장] ADMIN → 200
+GET http://localhost:8080/security/admin/users
+Authorization: Basic admin@example.com admin1234
+
+### [7장] 토큰 받기 (응답의 accessToken 을 token 변수에 저장)
+POST http://localhost:8080/security/auth/token
+Content-Type: application/json
+
+{"email": "user@example.com", "password": "user1234"}
+
+> {% client.global.set("token", response.body.accessToken); %}
+
+### [7장] 토큰으로 요청 → loginType: JWT
+GET http://localhost:8080/security/me
+Authorization: Bearer {{token}}
+
+### [8장] 내 메모 쓰기
+POST http://localhost:8080/security/memos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"content": "토큰으로 쓴 메모"}
+
+### [8장] 내 메모 목록
+GET http://localhost:8080/security/memos
+Authorization: Bearer {{token}}
+
+### [8장] 남(kim)이 1번 메모 지우기 → 403
+DELETE http://localhost:8080/security/memos/1
+Authorization: Basic kim@example.com kimpass123
+
+
+### ===================================================
+### 코틀린 과정 (코틀린/ 문서) — 10·11장
+### ===================================================
+
+### 인사 (name 은 선택)
+GET http://localhost:8080/kotlin/hello?name=영희
+
+### data class 응답
+GET http://localhost:8080/kotlin/users/철수
+
+### 책 목록 / 검색
+GET http://localhost:8080/kotlin/books?keyword=자바
+
+### 책 만들기 (stock 은 기본값 1)
+POST http://localhost:8080/kotlin/books
+Content-Type: application/json
+
+{"title": "코틀린 인 액션", "price": 36000}
+
+### price 빠짐 → 400 (Int 는 null 불가)
+POST http://localhost:8080/kotlin/books
+Content-Type: application/json
+
+{"title": "가격 없음"}
+
+### 가격 바꾸기
+PATCH http://localhost:8080/kotlin/books/1/price
+Content-Type: application/json
+
+{"price": 25000}
+
+
+### ===================================================
+### 네트워크 과정 (네트워크/ 문서)
+### 웹소켓 채팅은 브라우저로: http://localhost:8080/chat.html
+### ===================================================
+
+### [8장] CORS 사전 요청 — 허락된 출처 → 200 + Access-Control-Allow-Origin
+OPTIONS http://localhost:8080/security/me
+Origin: http://localhost:5173
+Access-Control-Request-Method: GET
+Access-Control-Request-Headers: Authorization
+
+### [8장] 허락 안 된 출처 → 403
+OPTIONS http://localhost:8080/security/me
+Origin: http://evil.example.com
+Access-Control-Request-Method: GET

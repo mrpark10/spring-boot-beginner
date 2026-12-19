@@ -37,6 +37,15 @@ macOS 에서 **설치 → 프로젝트 생성 → 첫 API → CRUD → 계층 �
 11. [백엔드 기초 지식](#11-백엔드-기초-지식)
 12. [⭐ API 명세서 잘 쓰는 법](#12--api-명세서-잘-쓰는-법)
 
+> 🎓 **더 배울 과정** (각각 문서 + 실행 코드 + 연습문제 + 과제 채점기)
+> | 과정 | 내용 |
+> |---|---|
+> | 🗄️ [데이터베이스](데이터베이스/00-커리큘럼.md) | SQL, JOIN, 인덱스, 트랜잭션, JPA 와 SQL |
+> | 🔐 [스프링 시큐리티](스프링시큐리티/00-커리큘럼.md) | 회원가입·로그인, BCrypt, 세션, **JWT**, 권한, CORS·CSRF |
+> | 🟣 [코틀린](코틀린/00-커리큘럼.md) | 자바와 비교하며 코틀린 문법 → 코틀린으로 스프링 API |
+> | 🌐 [네트워크](네트워크/00-커리큘럼.md) | IP·포트, TCP/UDP, DNS, HTTP, HTTPS, 프록시, 웹소켓, 장애 대응 |
+> | ☁️ [AWS 배포](AWS배포/00-커리큘럼.md) | EC2, RDS, Nginx·HTTPS, Docker, GitHub Actions, S3 |
+
 ---
 
 ## 0. ☕ 자바가 처음이라면 — 자바 기초 과정
@@ -218,6 +227,9 @@ spring-demo/
 │   └── 99-용어사전.md
 ├── 데이터베이스/                   ← 🗄️ DB·SQL 과정 (00-커리큘럼 ~ 14, 97·98·99)
 ├── AWS배포/                       ← ☁️ AWS 배포 과정 (00-커리큘럼 ~ 12, 97·98·99)
+├── 스프링시큐리티/                 ← 🔐 로그인·권한·JWT 과정 (00 ~ 12, 97·98·99)
+├── 코틀린/                         ← 🟣 코틀린 과정 (00 ~ 13, 97·98·99)
+├── 네트워크/                       ← 🌐 네트워크 과정 (00 ~ 12, 97·98·99)
 ├── deploy/                       ← 🚀 EC2 설정·systemd·Nginx·배포 스크립트
 ├── Dockerfile  docker-compose.yml  .env.example
 ├── .github/workflows/ci.yml      ← 🤖 push 할 때마다 자동 테스트
@@ -225,6 +237,7 @@ spring-demo/
 │   ├── 00-로드맵.md
 │   ├── 01-인터넷과네트워크.md  ~  15-스프링에필요한자바문법.md
 └── src/main/
+    ├── kotlin/com/example/demo/  ← 🟣 코틀린 (kotlinbasics/ 예제, kotlinlesson/ 스프링 API, homework/kt/ 과제)
     ├── java/com/example/demo/
     │   ├── DemoApplication.java  ← 🔑 서버 시작점
     │   ├── HelloController.java  ← 첫 예제
@@ -234,7 +247,9 @@ spring-demo/
     │   ├── lesson4/              ← 4강 코드
     │   ├── lesson5/              ← 5강 코드
     │   ├── lesson6/ ~ lesson13/  ← 6~13강 코드 (DI, 검증, JPA, 대출, 페이징, 설정, 파일)
-    │   ├── homework/             ← 📝 과제 빈 파일 (hw1 ~ hw13) — 여기에 풀어요!
+    │   ├── homework/             ← 📝 과제 빈 파일 (hw1 ~ hw13, security, network) — 여기에 풀어요!
+    │   ├── security/             ← 🔐 시큐리티 과정 코드 (SecurityConfig, JWT, 메모 API)
+    │   ├── network/              ← 🌐 네트워크 실습 (TCP 에코, DNS, 날것의 HTTP, TLS, 웹소켓)
     │   ├── database/             ← 🗄️ SQL 놀이터 + DB 실험 코드
     │   └── javabasics/           ← ☕ 자바 기초 실행 코드 (ch01 ~ ch24, ch99)
     └── resources/
