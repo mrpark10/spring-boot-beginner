@@ -2,6 +2,10 @@ plugins {
 	id 'java'
 	id 'org.springframework.boot' version '4.1.2'
 	id 'io.spring.dependency-management' version '1.1.7'
+	// ===== 코틀린 과정에서 추가 =====
+	id 'org.jetbrains.kotlin.jvm' version '2.3.21'          // 코틀린 코드를 컴파일
+	id 'org.jetbrains.kotlin.plugin.spring' version '2.3.21' // 스프링 빈 클래스를 자동으로 open (9장)
+	id 'org.jetbrains.kotlin.plugin.jpa' version '2.3.21'    // @Entity 에 빈 생성자 자동 추가 (10장)
 }
 
 group = 'com.example'
@@ -10,6 +14,14 @@ version = '0.0.1-SNAPSHOT'
 java {
 	toolchain {
 		languageVersion = JavaLanguageVersion.of(21)
+	}
+}
+
+kotlin {
+	jvmToolchain(21)
+	compilerOptions {
+		// 스프링의 @Nullable 표시를 코틀린 null 안전에 그대로 반영 (코틀린 9장)
+		freeCompilerArgs.addAll '-Xjsr305=strict', '-Xannotation-default-target=param-property'
 	}
 }
 
@@ -28,6 +40,19 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-h2console'           // 8강: 브라우저로 DB 보기 (/h2-console)
 	implementation platform('software.amazon.awssdk:bom:2.61.0')
 	implementation 'software.amazon.awssdk:s3'                                // AWS 11장: S3 파일 저장
+
+	// ===== 스프링 시큐리티 과정에서 추가 =====
+	implementation 'org.springframework.boot:spring-boot-starter-security'                // 로그인 · 권한
+	implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'  // JWT 토큰 검사 (7장)
+
+	// ===== 네트워크 과정에서 추가 =====
+	implementation 'org.springframework.boot:spring-boot-starter-websocket'  // 10장: 웹소켓 채팅
+
+	// ===== 코틀린 과정에서 추가 =====
+	implementation 'org.jetbrains.kotlin:kotlin-reflect'                 // 스프링이 코틀린 클래스를 이해하게
+	implementation 'tools.jackson.module:jackson-module-kotlin'          // JSON ↔ 코틀린 data class
+	implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-core'       // 12장: 코루틴
+
 	runtimeOnly 'com.h2database:h2'                  // 내 컴퓨터용 DB (설치 필요 없음, 메모리에 저장)
 	runtimeOnly 'com.mysql:mysql-connector-j'        // 진짜 MySQL / AWS RDS 연결용
 	runtimeOnly 'org.flywaydb:flyway-mysql'          // Flyway 가 MySQL 을 이해하게
@@ -36,6 +61,8 @@ dependencies {
 	annotationProcessor 'org.projectlombok:lombok'
 	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
 	testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'  // 11강: @DataJpaTest
+	testImplementation 'org.springframework.boot:spring-boot-starter-security-test'  // 시큐리티 11장: 로그인한 척 테스트
+	testImplementation 'org.jetbrains.kotlin:kotlin-test-junit5'                     // 코틀린 테스트
 	testCompileOnly 'org.projectlombok:lombok'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 	testAnnotationProcessor 'org.projectlombok:lombok'
@@ -47,7 +74,7 @@ tasks.named('test') {
 	}
 }
 
-// 과제 채점: ./gradlew homework -Phw=1   (SQL 과제는 -Phw=sql, 번호를 빼면 전체 과제 채점)
+// 과제 채점: ./gradlew homework -Phw=1   (-Phw=sql · security · kotlin · network, 빼면 전체 채점)
 tasks.register('homework', Test) {
 	group = 'verification'
 	description = '과제 채점 (예: -Phw=1)'
@@ -57,8 +84,10 @@ tasks.register('homework', Test) {
 		includeTags 'homework'
 	}
 	def hw = project.findProperty('hw')
+	// 숫자면 스프링 강의(hw1 ~ hw13), 글자면 과정 이름 (sql, security, kotlin, network)
+	def pkg = hw == null ? null : (hw ==~ /\d+/ ? "hw${hw}" : (hw == 'kotlin' ? 'kt' : hw))
 	filter {
-		includeTestsMatching(hw ? "com.example.demo.homework.${hw == 'sql' ? 'sql' : 'hw' + hw}.*" : 'com.example.demo.homework.*')
+		includeTestsMatching(pkg ? "com.example.demo.homework.${pkg}.*" : 'com.example.demo.homework.*')
 		failOnNoMatchingTests = false
 	}
 	outputs.upToDateWhen { false }  // 코드를 안 고쳐도 매번 다시 채점
@@ -78,6 +107,23 @@ tasks.register('runSql', JavaExec) {
 	description = 'SQL 놀이터 실행 (예: --args=ch02)'
 	classpath = sourceSets.main.runtimeClasspath
 	mainClass = 'com.example.demo.database.SqlPlayground'
+}
+
+// 네트워크 과정: ./gradlew -q runNet -Pdemo=NetCh04TcpEcho
+tasks.register('runNet', JavaExec) {
+	group = 'network'
+	description = '네트워크 예제 실행 (예: -Pdemo=NetCh06RawHttp)'
+	classpath = sourceSets.main.runtimeClasspath
+	mainClass = 'com.example.demo.network.' + (project.findProperty('demo') ?: 'NetCh03Address')
+	standardInput = System.in
+}
+
+// 코틀린 과정: ./gradlew -q runKt -Pdemo=Kt02Variables
+tasks.register('runKt', JavaExec) {
+	group = 'kotlin'
+	description = '코틀린 예제 실행 (예: -Pdemo=Kt03NullSafety)'
+	classpath = sourceSets.main.runtimeClasspath
+	mainClass = 'com.example.demo.kotlinbasics.' + (project.findProperty('demo') ?: 'Kt01Hello') + 'Kt'
 }
 
 // 데이터베이스 과정의 자바 예제: ./gradlew -q runDb -Pdemo=DbCh12Jdbc
