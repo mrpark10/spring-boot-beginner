@@ -42,7 +42,34 @@ dependencies {
 }
 
 tasks.named('test') {
-	useJUnitPlatform()
+	useJUnitPlatform {
+		excludeTags 'homework'  // 과제 채점은 ./gradlew homework 로 따로 돌려요
+	}
+}
+
+// 과제 채점: ./gradlew homework -Phw=1   (SQL 과제는 -Phw=sql, 번호를 빼면 전체 과제 채점)
+tasks.register('homework', Test) {
+	group = 'verification'
+	description = '과제 채점 (예: -Phw=1)'
+	testClassesDirs = sourceSets.test.output.classesDirs
+	classpath = sourceSets.test.runtimeClasspath
+	useJUnitPlatform {
+		includeTags 'homework'
+	}
+	def hw = project.findProperty('hw')
+	filter {
+		includeTestsMatching(hw ? "com.example.demo.homework.${hw == 'sql' ? 'sql' : 'hw' + hw}.*" : 'com.example.demo.homework.*')
+		failOnNoMatchingTests = false
+	}
+	outputs.upToDateWhen { false }  // 코드를 안 고쳐도 매번 다시 채점
+	testLogging {
+		events 'passed', 'failed', 'skipped'
+		exceptionFormat = 'full'  // 왜 틀렸는지(기대값/실제값)를 보여 줘요
+		showStackTraces = false
+		showCauses = false
+		showStandardStreams = false
+	}
+	ignoreFailures = true  // 틀린 문제가 있어도 빨간 BUILD FAILED 대신 결과만 보여 줘요
 }
 
 // 데이터베이스 과정: ./gradlew -q runSql --args=ch02  → SQL 놀이터 실행

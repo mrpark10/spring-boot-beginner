@@ -26,6 +26,7 @@ import java.util.List;
  *
  * 내가 쓴 SQL 을 실행하고 싶으면?
  *   src/main/resources/sql/my.sql 파일을 만들고 CHAPTER = "my" 로 바꾸세요.
+ *   과제 파일(sql/homework/hw02.sql 등)은 --args=hw02 로 실행해요.
  */
 public class SqlPlayground {
 
@@ -152,7 +153,7 @@ public class SqlPlayground {
 	 * MySQL: DATEDIFF(끝, 시작)  →  H2: DATEDIFF('DAY', 시작, 끝)
 	 * 강의에서는 MySQL 문법으로 배우고, 실행할 때만 여기서 살짝 바꿔요.
 	 */
-	static String toH2(String sql) {
+	public static String toH2(String sql) {
 		return sql.replaceAll("(?i)DATEDIFF\\(\\s*([^,()']+?)\\s*,\\s*([^,()]+?)\\s*\\)", "DATEDIFF('DAY', $2, $1)")
 				.replaceAll("(?i)DATEDIFF\\(\\s*('[0-9-]+')\\s*,\\s*([^,()]+?)\\s*\\)", "DATEDIFF('DAY', $2, $1)");
 	}
@@ -242,6 +243,9 @@ public class SqlPlayground {
 	static String findFile(String chapter) throws IOException {
 		if (chapter.equals("my")) {
 			return "sql/my.sql";
+		}
+		if (chapter.startsWith("hw")) {  // 과제: hw02 → sql/homework/hw02.sql
+			return "sql/homework/" + chapter + ".sql";
 		}
 		for (String name : List.of("ch01-first", "ch02-select", "ch03-functions", "ch04-modify", "ch05-create",
 				"ch06-relations", "ch07-join", "ch08-subquery", "ch09-normalize", "ch10-index",

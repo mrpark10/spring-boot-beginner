@@ -213,6 +213,8 @@ Content-Type: application/json
 
 ## ✏️ 연습 문제
 
+> 📝 **과제 파일**: `src/main/java/com/example/demo/homework/hw2/Homework2Controller.java` 에 빈칸이 준비돼 있어요. 문제와 주소(`/lessonN` 대신 `/hwN`)는 파일 맨 위에 적혀 있어요. 풀고 나서 `./gradlew homework -Phw=2` 로 채점! ([과제 하는 법](../과제하는법.md))
+
 **1.** `record Food(String name, int price)` 를 만들고 `/lesson2/food` 에서 떡볶이 정보를 돌려주세요.
 
 <details>

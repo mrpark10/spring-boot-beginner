@@ -204,6 +204,8 @@ JOIN 을 모르면 N+1 문제를 이해할 수 없어요! ([13장](13-JPA와SQL.
 
 ## ✏️ 연습문제
 
+> 📝 **과제 파일**: `src/main/resources/sql/homework/hw07.sql` 의 `[번호]` 아래에 SQL 을 쓰고, `./gradlew -q runSql --args=hw07` 로 결과 보기 → `./gradlew homework -Phw=sql` 로 채점! ([과제 하는 법](../과제하는법.md))
+
 **1.** IT 분야 책 제목과 분야 이름을, 비싼 순으로. (분야 이름 `'IT'` 로 걸러 보세요)
 
 <details>

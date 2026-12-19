@@ -388,6 +388,8 @@ public ResponseEntity<Void> delete(@PathVariable Long id) {
 
 ## ✏️ 연습 문제 (= 방명록 과제!)
 
+> 📝 **과제 파일**: `src/main/java/com/example/demo/homework/hw4/Hw4GuestbookController.java` 에 빈칸이 준비돼 있어요. 문제와 주소(`/lessonN` 대신 `/hwN`)는 파일 맨 위에 적혀 있어요. 풀고 나서 `./gradlew homework -Phw=4` 로 채점! ([과제 하는 법](../과제하는법.md))
+
 **1.** 이 Todo 코드를 **보면서** 방명록을 만들어 보세요.
 - `Guestbook` (id, name, message)
 - `GuestbookRequest` (name, message)

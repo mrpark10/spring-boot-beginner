@@ -354,6 +354,8 @@ Hibernate:
 
 ## ✏️ 연습 문제
 
+> 📝 **과제 파일**: `src/main/java/com/example/demo/homework/hw8/Hw8BookRepository.java` 에 빈칸이 준비돼 있어요. 문제와 주소(`/lessonN` 대신 `/hwN`)는 파일 맨 위에 적혀 있어요. 풀고 나서 `./gradlew homework -Phw=8` 로 채점! ([과제 하는 법](../과제하는법.md))
+
 **1.** `BookJpaRepository` 에 다음 쿼리 메서드를 추가하세요.
 ① 저자 이름에 키워드가 들어간 책 ② 재고가 0 인 책 ③ 가장 비싼 책 3권
 

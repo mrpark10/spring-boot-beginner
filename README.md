@@ -198,6 +198,7 @@ spring-demo/
 ├── build.gradle                  ← 📦 사용할 라이브러리 목록
 ├── requests.http                 ← 🧪 API 테스트 파일 (IntelliJ 에서 ▶)
 ├── API명세서.md                   ← 📄 이 프로젝트의 API 명세서 (작성 예시)
+├── 과제하는법.md                   ← 📝 빈 과제 파일 위치 + 자동 채점 방법
 ├── scripts/
 │   └── setup-macos.sh            ← 🛠️ 개발 환경 자동 설치
 ├── 자바기초/                       ← ☕ 자바 기초 과정 (00-커리큘럼부터, 프로그래밍이 처음이라면 여기부터)
@@ -233,6 +234,7 @@ spring-demo/
     │   ├── lesson4/              ← 4강 코드
     │   ├── lesson5/              ← 5강 코드
     │   ├── lesson6/ ~ lesson13/  ← 6~13강 코드 (DI, 검증, JPA, 대출, 페이징, 설정, 파일)
+    │   ├── homework/             ← 📝 과제 빈 파일 (hw1 ~ hw13) — 여기에 풀어요!
     │   ├── database/             ← 🗄️ SQL 놀이터 + DB 실험 코드
     │   └── javabasics/           ← ☕ 자바 기초 실행 코드 (ch01 ~ ch24, ch99)
     └── resources/
@@ -240,7 +242,7 @@ spring-demo/
         ├── application-prod.properties  ← ☁️ 운영 설정 (MySQL, 비밀은 환경변수)
         ├── application-aws.properties   ← ☁️ S3 설정
         ├── db/migration/                ← 🧱 Flyway 테이블 설계도 (V1, V2)
-        └── sql/                         ← 📝 데이터베이스 과정 SQL 파일
+        └── sql/                         ← 📝 데이터베이스 과정 SQL 파일 (homework/ = SQL 과제 빈 파일)
 ```
 
 ---
@@ -338,6 +340,10 @@ curl -X POST http://localhost:8080/lesson4/todos \
 ---
 
 ## 9. 과제
+
+> 📝 **빈 과제 파일 + 자동 채점기** 가 있어요! 1~13강 과제는 `src/main/java/com/example/demo/homework/hwN/`,
+> SQL 과제는 `src/main/resources/sql/homework/` 에 풀고 `./gradlew homework -Phw=1` 로 채점해요.
+> 👉 **[과제 하는 법](과제하는법.md)**
 
 예제를 다 봤다면 아래 순서로 직접 만들어 보세요.
 
