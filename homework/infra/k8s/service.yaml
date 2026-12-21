@@ -1,0 +1,16 @@
+# =====================================================
+# 도커·쿠버네티스 과제 5번 — Service  (12장)
+#
+# 조건: 이름 library-api, 네임스페이스 library, 종류 ClusterIP
+#       deployment.yaml 의 Pod 라벨을 골라서(selector), 80 포트로 받아 Pod 의 8080 으로 전달
+# =====================================================
+apiVersion: v1
+kind: Service
+metadata:
+  name: ???
+  namespace: library
+spec:
+  type: ???
+  # TODO: selector
+
+  # TODO: ports (port, targetPort)

@@ -1,0 +1,36 @@
+# =====================================================
+# 도커·쿠버네티스 과제 4번 — Deployment  (11·13·14장)
+#
+# 조건
+#   ① 이름 library-api, 네임스페이스 library, Pod 3개
+#   ② selector.matchLabels 와 template 의 labels 가 똑같아야 해요 (app: library-api)
+#   ③ 이미지 library-api:1.0, 컨테이너 포트 8080
+#   ④ 환경변수: ConfigMap library-config 와 Secret library-secret 을 통째로 (envFrom)
+#   ⑤ readinessProbe → /actuator/health/readiness,  livenessProbe → /actuator/health/liveness  (포트 8080)
+#   ⑥ resources: requests 에 cpu·memory, limits 에 memory
+# =====================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: library-api
+  namespace: library
+spec:
+  replicas: ???
+  selector:
+    matchLabels:
+      app: ???
+  template:
+    metadata:
+      labels:
+        app: ???
+    spec:
+      containers:
+        - name: app
+          image: ???
+          # TODO: ports
+
+          # TODO: envFrom (configMapRef, secretRef)
+
+          # TODO: readinessProbe, livenessProbe
+
+          # TODO: resources

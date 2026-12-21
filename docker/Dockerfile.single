@@ -1,0 +1,13 @@
+# =====================================================
+# 도커 4장 비교용: "한 단계(single-stage)" Dockerfile
+#   docker build -f docker/Dockerfile.single -t library-api:single .
+#   → 루트의 Dockerfile(멀티 스테이지)과 크기를 비교해 보세요: docker images library-api
+#
+# 이 방식의 문제: 빌드 도구(JDK, Gradle 캐시, 소스 코드)가 실행 이미지에 전부 남아요
+# =====================================================
+FROM eclipse-temurin:21-jdk
+WORKDIR /app
+COPY . .
+RUN ./gradlew bootJar --no-daemon -x test
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "build/libs/demo-0.0.1-SNAPSHOT.jar"]

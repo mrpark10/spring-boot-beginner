@@ -1,0 +1,66 @@
+# =====================================================
+# 쿠버네티스 15장: MySQL — 데이터가 남아야 하는 앱은 StatefulSet + 저장 공간(PVC)
+#   Pod 가 죽었다 살아나도 같은 이름(mysql-0)과 같은 디스크를 다시 붙여요.
+# =====================================================
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql            # ← 앱은 jdbc:mysql://mysql:3306 으로 찾아와요 (쿠버네티스 DNS)
+  namespace: library
+spec:
+  selector:
+    app: mysql
+  ports:
+    - port: 3306
+      targetPort: 3306
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mysql
+  namespace: library
+spec:
+  serviceName: mysql
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mysql
+  template:
+    metadata:
+      labels:
+        app: mysql
+    spec:
+      containers:
+        - name: mysql
+          image: mysql:8.4
+          args: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci"]
+          envFrom:
+            - secretRef:
+                name: mysql-secret      # MYSQL_USER, MYSQL_PASSWORD ... (create-secrets.sh)
+          env:
+            - name: TZ
+              value: Asia/Seoul
+          ports:
+            - containerPort: 3306
+          readinessProbe:               # "손님 받을 준비 됐어?" — 준비 전엔 Service 가 요청을 안 보내요
+            exec:
+              command: ["sh", "-c", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$MYSQL_ROOT_PASSWORD\""]
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              memory: 1Gi
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/mysql
+  volumeClaimTemplates:                 # Pod 마다 디스크를 하나씩 신청 (data-mysql-0)
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 1Gi

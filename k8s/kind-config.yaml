@@ -1,0 +1,23 @@
+# =====================================================
+# 쿠버네티스 10장: 내 컴퓨터에 쿠버네티스 클러스터 만들기 (kind)
+#   kind create cluster --name library --config k8s/kind-config.yaml
+#   지우기: kind delete cluster --name library
+#
+# kind = "Kubernetes IN Docker". 도커 컨테이너 하나를 쿠버네티스 노드(서버)처럼 써요.
+# =====================================================
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    # 16장 Ingress 용: 노드에 "ingress-ready" 표시를 붙여요 (ingress-nginx 가 이 노드에 뜨게)
+    kubeadmConfigPatches:
+      - |
+        kind: InitConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            node-labels: "ingress-ready=true"
+    # 내 컴퓨터의 8088 포트 → 노드의 80 포트 (Ingress 로 들어가는 문)
+    extraPortMappings:
+      - containerPort: 80
+        hostPort: 8088
+        protocol: TCP

@@ -1,0 +1,17 @@
+# =====================================================
+# 도커·쿠버네티스 과제 3번 — ConfigMap  (도커와쿠버네티스/13-ConfigMap과Secret.md)
+#
+# 조건: 이름 library-config, 네임스페이스 library
+#       SPRING_PROFILES_ACTIVE = prod
+#       DB_URL = mysql 이라는 Service 의 3306 포트로 접속하는 JDBC 주소
+#
+# ▶ 채점: ./gradlew homework -Phw=k8s
+# ▶ 진짜 클러스터에 검사만 받기: kubectl apply --dry-run=server -f homework/infra/k8s/
+# =====================================================
+apiVersion: v1
+kind: ???
+metadata:
+  name: ???
+  namespace: library
+data:
+  # TODO

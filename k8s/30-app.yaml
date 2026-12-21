@@ -1,0 +1,84 @@
+# =====================================================
+# 쿠버네티스 11·12·14장: 스프링 앱 — Deployment(몇 개 띄울지) + Service(하나의 주소)
+#
+#   이미지 넣기 (kind 는 내 컴퓨터 이미지를 바로 못 봐요):
+#     docker build -t library-api:1.0 .
+#     kind load docker-image library-api:1.0 --name library
+# =====================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: library-api
+  namespace: library
+  labels:
+    app: library-api
+spec:
+  replicas: 2                          # 똑같은 Pod 2개 (하나가 죽어도 서비스 유지)
+  selector:
+    matchLabels:
+      app: library-api                 # ← 아래 template 의 labels 와 똑같아야 해요!
+  strategy:
+    type: RollingUpdate                # 11장: 하나씩 바꿔 끼우기 (무중단 배포)
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: library-api
+    spec:
+      # 15장: 본 컨테이너보다 먼저 실행되는 "준비 담당". MySQL 이 문을 열 때까지 기다려요
+      #   (없으면 MySQL 보다 먼저 켜져서 DB 연결 실패 → 재시작을 몇 번 반복해요)
+      initContainers:
+        - name: wait-for-mysql
+          image: busybox:1.37
+          command: ["sh", "-c", "until nc -z mysql 3306; do echo 'MySQL 기다리는 중...'; sleep 2; done"]
+      containers:
+        - name: app
+          image: library-api:1.0
+          imagePullPolicy: IfNotPresent   # kind 에 load 한 이미지를 쓰게 (인터넷에서 받으려 하지 않게)
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: library-config      # SPRING_PROFILES_ACTIVE, DB_URL
+            - secretRef:
+                name: library-secret      # DB_USERNAME, DB_PASSWORD, JWT_SECRET
+          # 14장: 프로브 3형제 (스프링 actuator 가 주소를 준비해 둬요)
+          startupProbe:                   # 켜지는 중엔 기다려 주기 (최대 5초 × 30번 = 150초)
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:                 # 손님 받을 준비 됐나? 아니면 Service 에서 잠시 빼요
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+            periodSeconds: 5
+          livenessProbe:                  # 살아 있나? 계속 실패하면 재시작
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            periodSeconds: 10
+            failureThreshold: 3
+          # 14장: 자원 — requests(최소 보장, 자리 배정 기준) / limits(최대, 넘으면 메모리는 강제 종료)
+          resources:
+            requests:
+              cpu: 250m                   # 0.25 코어
+              memory: 512Mi
+            limits:
+              memory: 768Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: library-api
+  namespace: library
+spec:
+  type: ClusterIP                       # 클러스터 안에서만 쓰는 주소 (밖에서는 Ingress 나 port-forward 로)
+  selector:
+    app: library-api                    # 이 라벨이 붙은 Pod 들에게 나눠 보내요
+  ports:
+    - port: 80                          # Service 의 포트
+      targetPort: 8080                  # Pod(컨테이너)의 포트

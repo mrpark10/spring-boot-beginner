@@ -1,0 +1,42 @@
+# =====================================================
+# 도커·쿠버네티스 과제 2번 — docker compose 로 MySQL + 스프링 앱 띄우기
+#   (도커와쿠버네티스/06-docker-compose.md)
+#
+# 조건 (채점기가 확인해요)
+#   ① db 서비스: mysql:8.4 이미지, healthcheck, 이름 붙은 볼륨(db-data)을 /var/lib/mysql 에 연결
+#   ② app 서비스: 프로젝트 루트를 빌드 (이 파일은 homework/infra 에 있으니 context 는 ../..)
+#   ③ app 은 db 가 healthy 가 된 다음에 시작 (depends_on + condition)
+#   ④ 내 컴퓨터 8089 → 컨테이너 8080
+#   ⑤ app 의 DB_URL 은 서비스 이름 db 로 접속:  jdbc:mysql://db:3306/library
+#   ⑥ 맨 아래 volumes: 에 db-data 선언
+#
+# ▶ 채점: ./gradlew homework -Phw=docker
+# ▶ 진짜로 띄워 보기:  docker compose -f homework/infra/compose.yaml up --build
+#   (비밀번호는 예시값이에요. 진짜 서비스라면 .env 파일로!)
+# =====================================================
+services:
+  db:
+    image: ???
+    environment:
+      MYSQL_DATABASE: library
+      MYSQL_USER: library
+      MYSQL_PASSWORD: library-pass
+      MYSQL_ROOT_PASSWORD: root-pass
+    # TODO: healthcheck (mysqladmin ping)
+
+    # TODO: volumes
+
+  app:
+    # TODO: build
+
+    # TODO: depends_on
+
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: ???
+      DB_USERNAME: library
+      DB_PASSWORD: library-pass
+      JWT_SECRET: homework-only-secret-0123456789-abcdefghij
+    # TODO: ports
+
+# TODO: volumes

@@ -1,0 +1,23 @@
+# =====================================================
+# 쿠버네티스 16장: Ingress = 클러스터 밖에서 들어오는 HTTP 의 안내 데스크 (L7, 네트워크 9장)
+#   먼저 ingress-nginx 설치 (kind 용):
+#     kubectl apply -f https://kind.sigs.k8s.io/examples/ingress/deploy-ingress-nginx.yaml
+#   그 다음:  curl http://localhost:8088/actuator/health
+# =====================================================
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: library
+  namespace: library
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: library-api
+                port:
+                  number: 80

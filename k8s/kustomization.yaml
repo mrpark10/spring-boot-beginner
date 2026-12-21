@@ -1,0 +1,15 @@
+# =====================================================
+# 쿠버네티스 17장: kustomize — 이 폴더의 YAML 을 한 묶음으로
+#   kubectl apply -k k8s/        (파일을 하나씩 apply 하는 것과 같아요)
+#   kubectl kustomize k8s/       (실제로 적용될 YAML 미리 보기)
+# 비밀(Secret)은 여기 넣지 않아요 → create-secrets.sh 로 따로
+# =====================================================
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - 00-namespace.yaml
+  - 10-mysql.yaml
+  - 20-app-config.yaml
+  - 30-app.yaml
+  - 40-ingress.yaml
+  - 50-hpa.yaml

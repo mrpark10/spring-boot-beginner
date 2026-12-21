@@ -1,0 +1,23 @@
+# =====================================================
+# 쿠버네티스 16장: HPA = 바쁘면 Pod 를 자동으로 늘리고, 한가하면 줄여요
+#   CPU 사용률을 재려면 metrics-server 가 필요해요 (16장 문서 참고)
+# =====================================================
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: library-api
+  namespace: library
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: library-api
+  minReplicas: 2
+  maxReplicas: 5
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70        # requests(250m)의 70% 를 넘으면 늘리기

@@ -1,0 +1,20 @@
+# =====================================================
+# 도커·쿠버네티스 과제 6번 — HorizontalPodAutoscaler  (16장)
+#
+# 조건: library-api Deployment 를 최소 2개 ~ 최대 6개,
+#       CPU 평균 사용률 60% 를 기준으로 늘리고 줄이기
+#
+# 7번. (글로 답하기) Pod 가 CrashLoopBackOff 일 때 원인을 찾으려고 칠 명령어 3개는?
+#      답:
+# =====================================================
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: library-api
+  namespace: library
+spec:
+  # TODO: scaleTargetRef
+
+  # TODO: minReplicas, maxReplicas
+
+  # TODO: metrics (cpu, Utilization)
