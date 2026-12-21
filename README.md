@@ -45,6 +45,7 @@ macOS 에서 **설치 → 프로젝트 생성 → 첫 API → CRUD → 계층 �
 > | 🟣 [코틀린](코틀린/00-커리큘럼.md) | 자바와 비교하며 코틀린 문법 → 코틀린으로 스프링 API |
 > | 🌐 [네트워크](네트워크/00-커리큘럼.md) | IP·포트, TCP/UDP, DNS, HTTP, HTTPS, 프록시, 웹소켓, 장애 대응 |
 > | ☁️ [AWS 배포](AWS배포/00-커리큘럼.md) | EC2, RDS, Nginx·HTTPS, Docker, GitHub Actions, S3 |
+> | 🐳 [도커와 쿠버네티스](도커와쿠버네티스/00-커리큘럼.md) | Dockerfile·compose → kind 클러스터에 Deployment·Service·Ingress·HPA |
 
 ---
 
@@ -230,6 +231,10 @@ spring-demo/
 ├── 스프링시큐리티/                 ← 🔐 로그인·권한·JWT 과정 (00 ~ 12, 97·98·99)
 ├── 코틀린/                         ← 🟣 코틀린 과정 (00 ~ 13, 97·98·99)
 ├── 네트워크/                       ← 🌐 네트워크 과정 (00 ~ 12, 97·98·99)
+├── 도커와쿠버네티스/               ← 🐳 도커(1~8)·쿠버네티스(9~17) 과정 (97·98·99)
+├── docker/                       ← 🐳 연습용 Dockerfile (hello-web, 한 단계 빌드 비교)
+├── k8s/                          ← ☸️ 쿠버네티스 YAML + up.sh/down.sh (kind 로 한 번에 올리기)
+├── homework/infra/               ← 📝 도커·쿠버네티스 과제 빈 파일 (Dockerfile, compose, YAML)
 ├── deploy/                       ← 🚀 EC2 설정·systemd·Nginx·배포 스크립트
 ├── Dockerfile  docker-compose.yml  .env.example
 ├── .github/workflows/ci.yml      ← 🤖 push 할 때마다 자동 테스트
@@ -250,6 +255,7 @@ spring-demo/
     │   ├── homework/             ← 📝 과제 빈 파일 (hw1 ~ hw13, security, network) — 여기에 풀어요!
     │   ├── security/             ← 🔐 시큐리티 과정 코드 (SecurityConfig, JWT, 메모 API)
     │   ├── network/              ← 🌐 네트워크 실습 (TCP 에코, DNS, 날것의 HTTP, TLS, 웹소켓)
+    │   ├── kubernetes/           ← ☸️ GET /k8s/info (어느 Pod 가 대답했나)
     │   ├── database/             ← 🗄️ SQL 놀이터 + DB 실험 코드
     │   └── javabasics/           ← ☕ 자바 기초 실행 코드 (ch01 ~ ch24, ch99)
     └── resources/

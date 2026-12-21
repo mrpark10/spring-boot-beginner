@@ -202,6 +202,9 @@ docker rm -f app1 app2
 - Mac(ARM) → EC2(x86) 는 `--platform linux/amd64`
 - 다음 단계: ECR(이미지 창고) + ECS/Fargate(컨테이너 운영)
 
+
+> 🐳 **더 깊게**: 이미지 레이어·캐시·볼륨·네트워크, 그리고 쿠버네티스(kind)까지 → [도커와 쿠버네티스 과정](../도커와쿠버네티스/00-커리큘럼.md)
+
 ---
 
 👈 이전: [08. Nginx · 도메인 · HTTPS](08-Nginx도메인HTTPS.md) · 👉 다음: [10. GitHub Actions CI/CD](10-GitHubActions.md)
