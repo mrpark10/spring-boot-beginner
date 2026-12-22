@@ -73,10 +73,10 @@ public class RequestIdFilter extends OncePerRequestFilter {
 
 ### 로그 패턴에 넣기
 ```properties
-logging.pattern.correlation=%replace([%X{traceId:-}-%X{spanId:-}] [req=%X{requestId:-}] ){'\\[-\\] \\[req=\\] ', ''}
+logging.pattern.correlation=%replace([%X{traceId:-}-%X{spanId:-}] ){'\\[-\\] ', ''}%replace([req=%X{requestId:-}] ){'\\[req=\\] ', ''}
 ```
 - `%X{requestId:-}` = MDC 의 requestId, 없으면 빈칸
-- `%replace(...)` = 요청 밖(서버 시작 로그 등)에서 `[-] [req=]` 처럼 빈 꼬리표가 찍히는 걸 지워요
+- `%replace(...)` = 값이 없을 때 `[-]`, `[req=]` 처럼 빈 꼬리표가 찍히는 걸 지워요 (서버 시작 로그, `@Scheduled` 작업처럼 HTTP 요청이 아닌 곳)
 - traceId·spanId 는 10장에서 스프링이 MDC 에 알아서 넣어 줘요
 
 ### 실제 결과
