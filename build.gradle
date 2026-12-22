@@ -6,6 +6,7 @@ plugins {
 	id 'org.jetbrains.kotlin.jvm' version '2.3.21'          // 코틀린 코드를 컴파일
 	id 'org.jetbrains.kotlin.plugin.spring' version '2.3.21' // 스프링 빈 클래스를 자동으로 open (9장)
 	id 'org.jetbrains.kotlin.plugin.jpa' version '2.3.21'    // @Entity 에 빈 생성자 자동 추가 (10장)
+	id 'jacoco'                                              // 테스트와 JPA 성능 11장: 테스트 커버리지
 }
 
 group = 'com.example'
@@ -69,6 +70,7 @@ dependencies {
 	testImplementation 'org.jetbrains.kotlin:kotlin-test-junit5'                     // 코틀린 테스트
 	testImplementation 'org.springframework.boot:spring-boot-testcontainers'        // 테스트용 진짜 Redis·MySQL·Kafka (도커)
 	testImplementation 'org.testcontainers:testcontainers-junit-jupiter'
+	testImplementation 'org.testcontainers:testcontainers-mysql'                  // 테스트와 JPA 성능 5장: 진짜 MySQL
 	testCompileOnly 'org.projectlombok:lombok'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 	testAnnotationProcessor 'org.projectlombok:lombok'
@@ -92,7 +94,7 @@ tasks.named('test') {
 	}
 }
 
-// 과제 채점: ./gradlew homework -Phw=1   (-Phw=sql · security · kotlin · network · docker · redis, 빼면 전체 채점)
+// 과제 채점: ./gradlew homework -Phw=1   (-Phw=sql · security · kotlin · network · docker · redis · perf, 빼면 전체 채점)
 tasks.register('homework', Test) {
 	group = 'verification'
 	description = '과제 채점 (예: -Phw=1)'
@@ -150,4 +152,13 @@ tasks.register('runDb', JavaExec) {
 	description = 'DB 예제 실행 (예: -Pdemo=DbCh10Index)'
 	classpath = sourceSets.main.runtimeClasspath
 	mainClass = 'com.example.demo.database.' + (project.findProperty('demo') ?: 'DbCh12Jdbc')
+}
+
+// 테스트와 JPA 성능 11장: 커버리지 보고서 — ./gradlew test jacocoTestReport → build/reports/jacoco/test/html/index.html
+jacocoTestReport {
+	dependsOn tasks.named('test')
+	reports {
+		html.required = true
+		xml.required = false
+	}
 }
