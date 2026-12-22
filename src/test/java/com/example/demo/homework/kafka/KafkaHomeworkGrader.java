@@ -29,7 +29,8 @@ import org.testcontainers.kafka.KafkaContainer;
 @Tag("homework")
 @DisplayName("메시지 큐와 Kafka 과제")
 @Testcontainers(disabledWithoutDocker = true)
-@SpringBootTest
+// 다른 테스트와 같은 메모리 DB(jdbc:h2:mem:demo)를 나눠 쓰지 않게 — 여기서 빌린 책이 다른 테스트의 재고를 바꾸지 않도록
+@SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:kafka-test;MODE=MySQL;DATABASE_TO_LOWER=TRUE")
 @ActiveProfiles("kafka")
 class KafkaHomeworkGrader {
 

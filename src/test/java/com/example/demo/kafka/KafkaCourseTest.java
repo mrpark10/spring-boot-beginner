@@ -22,7 +22,8 @@ import com.example.demo.lesson9.LoanRequest;
  * 메시지는 비동기라서 "기다렸다가 확인" 해요 (Awaitility — Thread.sleep 대신)
  */
 @Testcontainers(disabledWithoutDocker = true)
-@SpringBootTest
+// 다른 테스트와 같은 메모리 DB(jdbc:h2:mem:demo)를 나눠 쓰지 않게 — 여기서 빌린 책이 다른 테스트의 재고를 바꾸지 않도록
+@SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:kafka-test;MODE=MySQL;DATABASE_TO_LOWER=TRUE")
 @ActiveProfiles("kafka")
 class KafkaCourseTest {
 
