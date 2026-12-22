@@ -46,6 +46,11 @@ macOS 에서 **설치 → 프로젝트 생성 → 첫 API → CRUD → 계층 �
 > | 🌐 [네트워크](네트워크/00-커리큘럼.md) | IP·포트, TCP/UDP, DNS, HTTP, HTTPS, 프록시, 웹소켓, 장애 대응 |
 > | ☁️ [AWS 배포](AWS배포/00-커리큘럼.md) | EC2, RDS, Nginx·HTTPS, Docker, GitHub Actions, S3 |
 > | 🐳 [도커와 쿠버네티스](도커와쿠버네티스/00-커리큘럼.md) | Dockerfile·compose → kind 클러스터에 Deployment·Service·Ingress·HPA |
+> | ⚡ [Redis와 캐싱](Redis와캐싱/00-커리큘럼.md) | 캐시(@Cacheable)·TTL, 요청 제한·로그인 잠금, 리프레시 토큰, 분산 락·Lua, 순위 |
+> | 🧪 [테스트와 JPA 성능](테스트와JPA성능/00-커리큘럼.md) | Mockito·슬라이스·Testcontainers MySQL, **N+1 을 SQL 개수로**, 페이징·벌크·동적 검색·EXPLAIN |
+> | 📈 [모니터링과 로그](모니터링과로그/00-커리큘럼.md) | 로그·MDC·JSON 로그, Actuator·Micrometer, Prometheus·Grafana·알림, OpenTelemetry·Jaeger |
+> | 📨 [메시지 큐와 Kafka](메시지큐와Kafka/00-커리큘럼.md) | 토픽·파티션·그룹, 재시도·DLT, 멱등성, Transactional Outbox, Testcontainers Kafka |
+> | 🏗️ [시스템 설계와 면접](시스템설계와면접/00-커리큘럼.md) | 규모 추정, 안정 해시, URL 단축기·처리율 제한·쿠폰·피드·채팅·알림·결제, 면접 질문 |
 
 ---
 
@@ -235,6 +240,13 @@ spring-demo/
 ├── docker/                       ← 🐳 연습용 Dockerfile (hello-web, 한 단계 빌드 비교)
 ├── k8s/                          ← ☸️ 쿠버네티스 YAML + up.sh/down.sh (kind 로 한 번에 올리기)
 ├── homework/infra/               ← 📝 도커·쿠버네티스 과제 빈 파일 (Dockerfile, compose, YAML)
+├── Redis와캐싱/                    ← ⚡ Redis 과정 (00 ~ 11, 97·98·99)
+├── 테스트와JPA성능/                ← 🧪 테스트·JPA 성능 과정 (00 ~ 11, 97·98·99)
+├── 모니터링과로그/                 ← 📈 모니터링 과정 (00 ~ 11, 97·98·99)
+├── monitoring/                   ← 📈 Prometheus·Grafana·Jaeger compose, 알림 규칙, 대시보드, load.sh
+├── 메시지큐와Kafka/                ← 📨 Kafka 과정 (00 ~ 10, 97·98·99)
+├── kafka/                        ← 📨 Kafka 한 대 (KRaft) compose
+├── 시스템설계와면접/               ← 🏗️ 시스템 설계·면접 과정 (00 ~ 11, 97·98·99)
 ├── deploy/                       ← 🚀 EC2 설정·systemd·Nginx·배포 스크립트
 ├── Dockerfile  docker-compose.yml  .env.example
 ├── .github/workflows/ci.yml      ← 🤖 push 할 때마다 자동 테스트
@@ -252,16 +264,22 @@ spring-demo/
     │   ├── lesson4/              ← 4강 코드
     │   ├── lesson5/              ← 5강 코드
     │   ├── lesson6/ ~ lesson13/  ← 6~13강 코드 (DI, 검증, JPA, 대출, 페이징, 설정, 파일)
-    │   ├── homework/             ← 📝 과제 빈 파일 (hw1 ~ hw13, security, network) — 여기에 풀어요!
+    │   ├── homework/             ← 📝 과제 빈 파일 (hw1 ~ hw13, security, network, redis, perf, monitoring, kafka, design) — 여기에 풀어요!
     │   ├── security/             ← 🔐 시큐리티 과정 코드 (SecurityConfig, JWT, 메모 API)
     │   ├── network/              ← 🌐 네트워크 실습 (TCP 에코, DNS, 날것의 HTTP, TLS, 웹소켓)
     │   ├── kubernetes/           ← ☸️ GET /k8s/info (어느 Pod 가 대답했나)
+    │   ├── redis/                ← ⚡ Redis 실습 (redis 프로필)
+    │   ├── perf/                 ← 🧪 /perf/** 쿼리 개수 실험, QueryCounter
+    │   ├── monitoring/           ← 📈 요청 ID 필터, 지표, 헬스 체크, /monitoring/**
+    │   ├── kafka/                ← 📨 Producer·Consumer·DLT·Outbox (kafka 프로필)
+    │   ├── design/               ← 🏗️ Base62·Snowflake·안정 해시·토큰 버킷·LRU, URL 단축기
     │   ├── database/             ← 🗄️ SQL 놀이터 + DB 실험 코드
     │   └── javabasics/           ← ☕ 자바 기초 실행 코드 (ch01 ~ ch24, ch99)
     └── resources/
         ├── application.properties       ← ⚙️ 서버 설정 (내 컴퓨터: H2)
         ├── application-prod.properties  ← ☁️ 운영 설정 (MySQL, 비밀은 환경변수)
         ├── application-aws.properties   ← ☁️ S3 설정
+        ├── application-redis·monitoring·jsonlog·kafka.properties ← 과정별 프로필
         ├── db/migration/                ← 🧱 Flyway 테이블 설계도 (V1, V2)
         └── sql/                         ← 📝 데이터베이스 과정 SQL 파일 (homework/ = SQL 과제 빈 파일)
 ```

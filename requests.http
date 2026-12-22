@@ -486,3 +486,112 @@ Access-Control-Request-Method: GET
 
 ### 어느 Pod(컨테이너)가 대답했나 — 쿠버네티스에서는 http://localhost:8088/k8s/info
 GET http://localhost:8080/k8s/info
+
+### ===================================================
+### Redis와 캐싱 과정 (Redis와캐싱/ 문서) — redis 프로필 + docker run -d --name redis -p 6379:6379 redis:7-alpine
+### ===================================================
+
+### [2장] 값 저장 (ttlSeconds 초 뒤 자동 삭제) / 읽기
+PUT http://localhost:8080/redis/kv/greeting?value=hello&ttlSeconds=60
+
+###
+GET http://localhost:8080/redis/kv/greeting
+
+### [5장] 캐시 — 처음엔 0.3초, 두 번째부터 빠름
+GET http://localhost:8080/redis/books/1
+
+### [7장] 요청 제한 — 10초에 5번 넘으면 429
+GET http://localhost:8080/redis/limited
+
+### [9장] 동시 구매 실험 — mode = unsafe | locked | atomic
+POST http://localhost:8080/redis/stock/1/race?mode=unsafe
+
+### [10장] 조회수 순위
+POST http://localhost:8080/redis/ranking/books/3/view
+
+###
+GET http://localhost:8080/redis/ranking
+
+### ===================================================
+### 테스트와 JPA 성능 과정 (테스트와JPA성능/ 문서) — 응답의 queries = SQL 개수
+### ===================================================
+
+### 실험 데이터 넣기 (회원 20명 × 3권)
+POST http://localhost:8080/perf/seed?members=20&loansPerMember=3
+
+### [7장] N+1 — mode = naive | fetch | graph | dto
+GET http://localhost:8080/perf/loans?mode=naive
+
+### [8장] Page (COUNT 포함) vs Slice
+GET http://localhost:8080/perf/books/page?page=0&size=2
+
+###
+GET http://localhost:8080/perf/books/slice?page=0&size=2
+
+### [8장] 하나씩 수정 vs 벌크 UPDATE — mode = loop | bulk
+POST http://localhost:8080/perf/books/raise-prices?mode=bulk&percent=10
+
+### [8장] 대량 INSERT — mode = jpa | jdbc
+POST http://localhost:8080/perf/members/insert?mode=jdbc&count=2000
+
+### [9장] 동적 검색 (조건은 빼도 돼요)
+GET http://localhost:8080/perf/books/search?min=20000&max=30000&inStock=true
+
+### ===================================================
+### 모니터링과 로그 과정 (모니터링과로그/ 문서)
+### 관측 도구까지: monitoring 프로필 + docker compose -f monitoring/docker-compose.yml up -d
+### ===================================================
+
+### [2·3장] 로그 레벨 + 요청 번호 (응답 헤더 X-Request-Id)
+GET http://localhost:8080/monitoring/log
+X-Request-Id: abc123
+
+### [6·7장] 느리거나 가끔 실패하는 작업 (Timer)
+GET http://localhost:8080/monitoring/work?ms=200&failRate=0.2
+
+### [6장] Counter — result = success | no_stock | limit
+POST http://localhost:8080/monitoring/loans?result=no_stock
+
+### [5장] 알림 1500개 쌓기 → /actuator/health 가 DOWN
+POST http://localhost:8080/monitoring/queue?add=1500
+
+### 다시 비우기
+POST http://localhost:8080/monitoring/queue?drain=true
+
+### [10장] 나 → 나 HTTP 호출 (Jaeger 에서 두 구간)
+GET http://localhost:8080/monitoring/chain
+
+### ===================================================
+### 메시지 큐와 Kafka 과정 (메시지큐와Kafka/ 문서) — kafka 프로필 + docker compose -f kafka/docker-compose.yml up -d
+### ===================================================
+
+### [4장] 사건 보내기 (키 = 회원 번호)
+POST http://localhost:8080/kafka/events?type=BORROWED&memberId=1&bookId=3
+
+### [6장] 13번 회원은 항상 실패 → 재시도 후 DLT
+POST http://localhost:8080/kafka/events?memberId=13&bookId=2
+
+### [7장] 같은 사건을 두 번
+POST http://localhost:8080/kafka/events/duplicate?memberId=4&bookId=1
+
+### 알림·통계·DLT·outbox 결과 보기
+GET http://localhost:8080/kafka/status
+
+### [8장] 대출 + outbox (relay 가 1초 뒤 보냄)
+POST http://localhost:8080/kafka/outbox/borrow
+Content-Type: application/json
+
+{"memberId": 1, "bookId": 2}
+
+### ===================================================
+### 시스템 설계와 면접 과정 (시스템설계와면접/ 문서)
+### ===================================================
+
+### [4장] URL 줄이기
+POST http://localhost:8080/design/urls
+Content-Type: application/json
+
+{"url": "https://spring.io/projects/spring-boot"}
+
+### [4장] 짧은 주소로 이동 (302) — 위 응답의 code 를 넣으세요
+GET http://localhost:8080/design/urls/여기에코드
