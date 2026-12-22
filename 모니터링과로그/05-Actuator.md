@@ -11,7 +11,7 @@
 
 ## 1. Actuator 가 뭐예요?
 
-`spring-boot-starter-actuator` 를 넣으면 `/actuator/**` 아래에 운영용 창구가 생겨요. [AWS 3장](../AWS배포/00-커리큘럼.md)에서 로드밸런서 헬스 체크용으로 `/actuator/health` 를 이미 썼죠.
+`spring-boot-starter-actuator` 를 넣으면 `/actuator/**` 아래에 운영용 창구가 생겨요. [AWS 3장](../AWS배포/03-배포준비.md)에서 로드밸런서 헬스 체크용으로 `/actuator/health` 를 이미 썼죠.
 
 | 엔드포인트 | 알려 주는 것 |
 |---|---|

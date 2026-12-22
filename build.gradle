@@ -102,7 +102,7 @@ tasks.named('test') {
 	}
 }
 
-// 과제 채점: ./gradlew homework -Phw=1   (-Phw=sql · security · kotlin · network · docker · redis · perf · monitoring · kafka, 빼면 전체 채점)
+// 과제 채점: ./gradlew homework -Phw=1   (-Phw=sql · security · kotlin · network · docker · redis · perf · monitoring · kafka · design, 빼면 전체 채점)
 tasks.register('homework', Test) {
 	group = 'verification'
 	description = '과제 채점 (예: -Phw=1)'
@@ -144,6 +144,15 @@ tasks.register('runNet', JavaExec) {
 	classpath = sourceSets.main.runtimeClasspath
 	mainClass = 'com.example.demo.network.' + (project.findProperty('demo') ?: 'NetCh03Address')
 	standardInput = System.in
+}
+
+// 시스템 설계 과정: ./gradlew -q runDesign -Pdemo=hash
+tasks.register('runDesign', JavaExec) {
+	group = 'design'
+	description = '시스템 설계 알고리즘 예제 (예: -Pdemo=base62 | snowflake | hash | bucket | lru | estimate)'
+	classpath = sourceSets.main.runtimeClasspath
+	mainClass = 'com.example.demo.design.DesignDemo'
+	args = [project.findProperty('demo') ?: 'base62']
 }
 
 // 코틀린 과정: ./gradlew -q runKt -Pdemo=Kt02Variables
