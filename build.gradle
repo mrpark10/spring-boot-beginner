@@ -48,6 +48,10 @@ dependencies {
 	// ===== 네트워크 과정에서 추가 =====
 	implementation 'org.springframework.boot:spring-boot-starter-websocket'  // 10장: 웹소켓 채팅
 
+	// ===== Redis와 캐싱 과정에서 추가 =====
+	implementation 'org.springframework.boot:spring-boot-starter-data-redis'   // Redis 연결 (Lettuce)
+	implementation 'org.springframework.boot:spring-boot-starter-cache'        // @Cacheable
+
 	// ===== 코틀린 과정에서 추가 =====
 	implementation 'org.jetbrains.kotlin:kotlin-reflect'                 // 스프링이 코틀린 클래스를 이해하게
 	implementation 'tools.jackson.module:jackson-module-kotlin'          // JSON ↔ 코틀린 data class
@@ -63,9 +67,23 @@ dependencies {
 	testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'  // 11강: @DataJpaTest
 	testImplementation 'org.springframework.boot:spring-boot-starter-security-test'  // 시큐리티 11장: 로그인한 척 테스트
 	testImplementation 'org.jetbrains.kotlin:kotlin-test-junit5'                     // 코틀린 테스트
+	testImplementation 'org.springframework.boot:spring-boot-testcontainers'        // 테스트용 진짜 Redis·MySQL·Kafka (도커)
+	testImplementation 'org.testcontainers:testcontainers-junit-jupiter'
 	testCompileOnly 'org.projectlombok:lombok'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 	testAnnotationProcessor 'org.projectlombok:lombok'
+}
+
+// Testcontainers(테스트용 도커 컨테이너)가 colima 의 도커를 찾게 (Redis와캐싱 11장)
+//   Docker Desktop · 리눅스 · GitHub Actions 에서는 아무것도 바꾸지 않아요
+tasks.withType(Test).configureEach {
+	def colimaSocket = file("${System.getProperty('user.home')}/.colima/default/docker.sock")
+	if (!System.getenv('DOCKER_HOST') && colimaSocket.exists()) {
+		environment 'DOCKER_HOST', "unix://${colimaSocket}"
+	}
+	if (!System.getenv('TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE')) {
+		environment 'TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE', '/var/run/docker.sock'
+	}
 }
 
 tasks.named('test') {
@@ -74,7 +92,7 @@ tasks.named('test') {
 	}
 }
 
-// 과제 채점: ./gradlew homework -Phw=1   (-Phw=sql · security · kotlin · network · docker, 빼면 전체 채점)
+// 과제 채점: ./gradlew homework -Phw=1   (-Phw=sql · security · kotlin · network · docker · redis, 빼면 전체 채점)
 tasks.register('homework', Test) {
 	group = 'verification'
 	description = '과제 채점 (예: -Phw=1)'
