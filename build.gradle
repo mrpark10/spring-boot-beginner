@@ -53,6 +53,10 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-data-redis'   // Redis 연결 (Lettuce)
 	implementation 'org.springframework.boot:spring-boot-starter-cache'        // @Cacheable
 
+	// ===== 모니터링과 로그 과정에서 추가 =====
+	implementation 'io.micrometer:micrometer-registry-prometheus'              // 7장: /actuator/prometheus
+	implementation 'org.springframework.boot:spring-boot-starter-opentelemetry' // 10장: 분산 추적 (traceId, Jaeger 로 보내기)
+
 	// ===== 코틀린 과정에서 추가 =====
 	implementation 'org.jetbrains.kotlin:kotlin-reflect'                 // 스프링이 코틀린 클래스를 이해하게
 	implementation 'tools.jackson.module:jackson-module-kotlin'          // JSON ↔ 코틀린 data class
@@ -94,7 +98,7 @@ tasks.named('test') {
 	}
 }
 
-// 과제 채점: ./gradlew homework -Phw=1   (-Phw=sql · security · kotlin · network · docker · redis · perf, 빼면 전체 채점)
+// 과제 채점: ./gradlew homework -Phw=1   (-Phw=sql · security · kotlin · network · docker · redis · perf · monitoring, 빼면 전체 채점)
 tasks.register('homework', Test) {
 	group = 'verification'
 	description = '과제 채점 (예: -Phw=1)'

@@ -1,0 +1,36 @@
+# ===== 모니터링과 로그 과정: 관측 도구 한 번에 띄우기 =====
+#   docker compose -f monitoring/docker-compose.yml up -d
+#   스프링은 내 컴퓨터에서:  ./gradlew bootRun --args='--spring.profiles.active=monitoring --server.port=8089'
+#
+#   Prometheus  http://localhost:9090   (7장 지표 저장 + 9장 알림 규칙)
+#   Grafana     http://localhost:3000   (8장 대시보드, 연습용 admin/admin)
+#   Jaeger      http://localhost:16686  (10장 분산 추적 화면)
+services:
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    ports: ["9090:9090"]
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./alert-rules.yml:/etc/prometheus/alert-rules.yml:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"     # 컨테이너 안에서 "내 컴퓨터" 로 가는 이름
+
+  grafana:
+    image: grafana/grafana:12.1.0
+    ports: ["3000:3000"]
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin         # 연습용! 운영에선 환경변수·비밀 저장소로
+      GF_USERS_DEFAULT_LANGUAGE: ko-KR
+      GF_AUTH_ANONYMOUS_ENABLED: "true"         # 연습용: 로그인 없이 대시보드 보기 (읽기 전용)
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro   # 데이터 소스·대시보드 자동 등록
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on: [prometheus]
+
+  jaeger:
+    image: jaegertracing/jaeger:2.9.0
+    ports:
+      - "16686:16686"   # 화면
+      - "4318:4318"     # OTLP(HTTP) — 스프링이 추적 정보를 여기로 보내요

@@ -1,0 +1,14 @@
+# ===== 모니터링과 로그 과제 6번 (9장) — 알림 규칙 직접 쓰기 =====
+# ▶ 채점: ./gradlew homework -Phw=monitoring   (파일 내용을 읽어서 검사해요)
+#
+# 알림 이름: TooManyNoStock
+#   - 조건: 최근 5분 동안 "재고 없음" 대출 실패(library_loans_total, result="no_stock")가 초당 0.5 회 넘음
+#           (힌트: rate(지표{라벨}[5m]) > 0.5)
+#   - 2분 동안 계속되면 (for)
+#   - labels 에 severity: warning
+#   - annotations 에 summary (자유롭게)
+# 참고: monitoring/alert-rules.yml
+# 다 쓰면 진짜로도 확인해 보세요: monitoring/docker-compose.yml 의 prometheus volumes 에 이 파일을 추가 → http://localhost:9090/alerts
+groups:
+  - name: homework
+    rules: []   # TODO 6번: [] 를 지우고 규칙을 쓰세요
