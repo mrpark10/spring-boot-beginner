@@ -110,7 +110,7 @@ API 전용 서버라면 보통 세션을 아예 안 쓰게 설정해요.
 
 ```
 화면도 스프링이 그려요 (Thymeleaf 등)        → 폼 로그인 + 세션
-화면은 React/Flutter, 스프링은 API 만         → JWT (또는 세션 쿠키 + CSRF)
+화면은 React·모바일 앱, 스프링은 API 만       → JWT (또는 세션 쿠키 + CSRF)
 다른 서버가 우리 API 를 불러요 (서버끼리)     → API 키, Basic, OAuth2 Client Credentials
 ```
 

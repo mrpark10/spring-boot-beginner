@@ -77,6 +77,9 @@ spring.jpa.hibernate.ddl-auto=create
 
 > 🚨 **운영 서버에서 `create` 를 쓰면 실제 데이터가 전부 날아가요!**
 
+> 📌 **이 저장소는 `create` 를 안 써요.** 테이블은 Flyway 가 `src/main/resources/db/migration/V*.sql` 로 만들고, JPA 는 `ddl-auto=validate` 로 **검사만** 해요.
+> 위 설정은 빈 연습 프로젝트를 새로 만들 때의 예시예요. 이 저장소에서 엔티티를 추가하려면 SQL 파일을 먼저 만들어야 해요 → [강의 08장](../강의/08-데이터베이스연결JPA.md) · [DB 과정 14장 Flyway](../데이터베이스/14-MySQL실전.md)
+
 ---
 
 ## 3. 엔티티 (Entity) — 테이블과 연결된 클래스
