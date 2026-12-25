@@ -70,6 +70,7 @@ macOS 에서 **설치 → 프로젝트 생성 → 첫 API → CRUD → 계층 �
 - 📝 **[한 장 요약](자바기초/97-한장요약.md)** — 하나하나 보기 귀찮을 때 이것만 보면 되는 핵심 정리 (문법·규칙·실수 TOP 20·스프링 코드 해독표)
 - 📖 **[자바 용어 사전](자바기초/98-용어사전.md)** — 쉬운 뜻 + 비유 + 예시, 헷갈리는 짝, 컴파일 에러 메시지 사전
 - 장마다 📚 **문서** + 💻 **실행 코드**(`src/main/java/com/example/demo/javabasics/chXX/`) + ✏️ **연습문제(정답 포함)**
+- 📝 **과제 4개 + 자동 채점** — 빈 파일 `homework/javabasics/` 에 풀고 `./gradlew homework -Phw=java` ([과제 하는 법](과제하는법.md))
 - 실행 코드는 스프링 서버 없이 `main` 옆 **▶** 버튼으로 바로 실행돼요
 
 ---
@@ -380,9 +381,18 @@ curl -X POST http://localhost:8080/lesson4/todos \
 
 ## 9. 과제
 
-> 📝 **빈 과제 파일 + 자동 채점기** 가 있어요! 1~13강 과제는 `src/main/java/com/example/demo/homework/hwN/`,
-> SQL 과제는 `src/main/resources/sql/homework/` 에 풀고 `./gradlew homework -Phw=1` 로 채점해요.
-> 👉 **[과제 하는 법](과제하는법.md)**
+> 📝 **빈 과제 파일 + 자동 채점기** 가 모든 과정에 있어요! 빈 파일에 풀고 `./gradlew homework -Phw=...` 로 채점해요.
+>
+> | 과정 | 채점 |
+> |---|---|
+> | ☕ 자바 기초 | `-Phw=java` |
+> | 🌱 스프링 1~13강 | `-Phw=1` ~ `-Phw=13` |
+> | 🗄️ SQL | `-Phw=sql` |
+> | 🔐 시큐리티 · 🟣 코틀린 · 🌐 네트워크 | `-Phw=security` · `kotlin` · `network` |
+> | 🐳 도커 · ☸️ 쿠버네티스 | `-Phw=docker` · `k8s` |
+> | ⚡ Redis · 🧪 테스트·성능 · 📈 모니터링 · 📨 Kafka · 🏗️ 시스템 설계 | `-Phw=redis` · `perf` · `monitoring` · `kafka` · `design` |
+>
+> 👉 **[과제 하는 법](과제하는법.md)** (파일 위치, 결과 읽는 법)
 
 예제를 다 봤다면 아래 순서로 직접 만들어 보세요.
 

@@ -305,6 +305,8 @@ Boolean.parseBoolean("true")   // true
 
 ## ✏️ 연습문제
 
+> 📝 **직접 풀고 자동 채점까지:** 빈 과제 파일 [`JavaHw3Core.java`](../src/main/java/com/example/demo/homework/javabasics/JavaHw3Core.java) → `./gradlew homework -Phw=java` ([과제 하는 법](../과제하는법.md))
+
 **1.** 이메일 `"younghee@naver.com"` 에서 아이디(`younghee`)와 도메인(`naver.com`)을 분리해서 출력하세요.
 
 <details>

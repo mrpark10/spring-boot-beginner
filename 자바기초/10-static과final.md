@@ -307,6 +307,8 @@ class Config {
 
 ## ✏️ 연습문제
 
+> 📝 **직접 풀고 자동 채점까지:** 빈 과제 파일 [`HwBankAccount.java`](../src/main/java/com/example/demo/homework/javabasics/HwBankAccount.java) → `./gradlew homework -Phw=java` ([과제 하는 법](../과제하는법.md))
+
 **1.** `Product` 클래스에 만들어진 상품 개수를 세는 `static` 카운터를 추가하고, 각 상품에 1, 2, 3... 순서대로 `id` 를 자동으로 붙이세요. `id` 는 바뀌면 안 돼요.
 
 <details>

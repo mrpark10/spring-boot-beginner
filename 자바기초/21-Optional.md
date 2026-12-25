@@ -220,6 +220,8 @@ public class BookService {
 
 ## ✏️ 연습문제
 
+> 📝 **직접 풀고 자동 채점까지:** 빈 과제 파일 [`JavaHw4Modern.java`](../src/main/java/com/example/demo/homework/javabasics/JavaHw4Modern.java) → `./gradlew homework -Phw=java` ([과제 하는 법](../과제하는법.md))
+
 **1.** 이름으로 학생을 찾는 `Optional<Student> findByName(List<Student> list, String name)` 을 만드세요.
 
 <details>

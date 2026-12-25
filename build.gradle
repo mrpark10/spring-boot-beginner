@@ -102,7 +102,7 @@ tasks.named('test') {
 	}
 }
 
-// 과제 채점: ./gradlew homework -Phw=1   (-Phw=sql · security · kotlin · network · docker · redis · perf · monitoring · kafka · design, 빼면 전체 채점)
+// 과제 채점: ./gradlew homework -Phw=1   (-Phw=java · sql · security · kotlin · network · docker · redis · perf · monitoring · kafka · design, 빼면 전체 채점)
 tasks.register('homework', Test) {
 	group = 'verification'
 	description = '과제 채점 (예: -Phw=1)'
@@ -113,7 +113,7 @@ tasks.register('homework', Test) {
 	}
 	def hw = project.findProperty('hw')
 	// 숫자면 스프링 강의(hw1 ~ hw13), 글자면 과정 이름 (sql, security, kotlin, network)
-	def pkg = hw == null ? null : (hw ==~ /\d+/ ? "hw${hw}" : (hw == 'kotlin' ? 'kt' : (hw in ['docker', 'k8s', 'kubernetes'] ? 'infra' : hw)))
+	def pkg = hw == null ? null : (hw ==~ /\d+/ ? "hw${hw}" : (hw == 'kotlin' ? 'kt' : (hw == 'java' ? 'javabasics' : (hw in ['docker', 'k8s', 'kubernetes'] ? 'infra' : hw))))
 	filter {
 		includeTestsMatching(pkg ? "com.example.demo.homework.${pkg}.*" : 'com.example.demo.homework.*')
 		failOnNoMatchingTests = false

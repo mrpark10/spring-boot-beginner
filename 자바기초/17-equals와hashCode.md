@@ -205,6 +205,8 @@ public class Book {
 
 ## ✏️ 연습문제
 
+> 📝 **직접 풀고 자동 채점까지:** 빈 과제 파일 [`HwStudent.java`](../src/main/java/com/example/demo/homework/javabasics/HwStudent.java) → `./gradlew homework -Phw=java` ([과제 하는 법](../과제하는법.md))
+
 **1.** `Member` 클래스 (`email`, `name`) 에서 **이메일이 같으면 같은 회원**이 되도록 `equals`/`hashCode` 를 만들고, `toString` 도 만드세요.
 
 <details>

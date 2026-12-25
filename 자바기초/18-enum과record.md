@@ -283,6 +283,8 @@ public record BookPatchRequest(String title, String author) { }
 
 ## ✏️ 연습문제
 
+> 📝 **직접 풀고 자동 채점까지:** 빈 과제 파일 [`HwGrade.java`](../src/main/java/com/example/demo/homework/javabasics/HwGrade.java) (+ `HwBook.java`) → `./gradlew homework -Phw=java` ([과제 하는 법](../과제하는법.md))
+
 **1.** 계절 enum `Season` (SPRING, SUMMER, FALL, WINTER) 에 한글 이름 필드를 넣고, 월(1~12)을 받아 계절을 돌려주는 `static Season of(int month)` 를 만드세요.
 
 <details>
