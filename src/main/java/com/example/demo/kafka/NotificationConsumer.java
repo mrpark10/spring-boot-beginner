@@ -1,6 +1,7 @@
 package com.example.demo.kafka;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -31,11 +32,14 @@ public class NotificationConsumer {
 	private final Set<String> processedEventIds = ConcurrentHashMap.newKeySet();
 	private final List<String> sent = new CopyOnWriteArrayList<>();
 	private final AtomicInteger attempts = new AtomicInteger();
+	// 사건별 시도 횟수 — 테스트가 '내가 보낸 사건' 만 세려고 (앞 테스트의 늦은 메시지와 섞이지 않게, 9장)
+	private final Map<String, AtomicInteger> attemptsByEvent = new ConcurrentHashMap<>();
 
 	@KafkaListener(topics = KafkaTopics.LOAN_EVENTS, groupId = "notification")
 	public void onLoanEvent(LoanEvent event, @Header(KafkaHeaders.RECEIVED_PARTITION) int partition,
 			@Header(KafkaHeaders.OFFSET) long offset) {
 		attempts.incrementAndGet();
+		attemptsByEvent.computeIfAbsent(event.eventId(), id -> new AtomicInteger()).incrementAndGet();
 		if (event.bookId() <= 0) {
 			throw new IllegalArgumentException("잘못된 bookId: " + event.bookId());
 		}
@@ -60,9 +64,15 @@ public class NotificationConsumer {
 		return attempts.get();
 	}
 
+	public int attemptsFor(String eventId) {
+		AtomicInteger n = attemptsByEvent.get(eventId);
+		return n == null ? 0 : n.get();
+	}
+
 	public void reset() {
 		sent.clear();
 		processedEventIds.clear();
 		attempts.set(0);
+		attemptsByEvent.clear();
 	}
 }

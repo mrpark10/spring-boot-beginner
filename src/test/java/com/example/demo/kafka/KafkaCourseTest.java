@@ -53,39 +53,53 @@ class KafkaCourseTest {
 		return await().atMost(Duration.ofSeconds(10));
 	}
 
+	/** 이 사건의 DLT 메시지 (아직 없으면 null) — 다른 테스트의 DLT 메시지와 헷갈리지 않게 eventId 로 찾아요 */
+	private DeadLetterConsumer.DeadLetter deadLetterOf(LoanEvent event) {
+		return deadLetters.deadLetters().stream()
+			.filter(d -> d.event().eventId().equals(event.eventId()))
+			.findFirst()
+			.orElse(null);
+	}
+
 	@Test
 	void 그룹이_다르면_같은_메시지를_각자_받는다() throws Exception {
 		producer.send(LoanEvent.of(LoanEvent.Type.BORROWED, 1, 3)).get();
 		producer.send(LoanEvent.of(LoanEvent.Type.BORROWED, 2, 3)).get();
 
 		waitUpTo10s().untilAsserted(() -> {
-			assertThat(notification.sent()).hasSize(2);
+			assertThat(notification.sent()).contains("1번 회원님, 3번 책 대출 완료", "2번 회원님, 3번 책 대출 완료");
 			assertThat(stats.borrowsPerBook()).containsEntry(3L, 2);
 		});
 	}
 
 	@Test
 	void 같은_키는_같은_파티션() throws Exception {
-		int first = producer.send(LoanEvent.of(LoanEvent.Type.BORROWED, 7, 1)).get().getRecordMetadata().partition();
-		int second = producer.send(LoanEvent.of(LoanEvent.Type.RETURNED, 7, 1)).get().getRecordMetadata().partition();
+		LoanEvent borrowed = LoanEvent.of(LoanEvent.Type.BORROWED, 7, 9);
+		LoanEvent returned = LoanEvent.of(LoanEvent.Type.RETURNED, 7, 9);
+		int first = producer.send(borrowed).get().getRecordMetadata().partition();
+		int second = producer.send(returned).get().getRecordMetadata().partition();
 		assertThat(second).isEqualTo(first);
+		// 다 받을 때까지 기다렸다 끝내요 — 안 그러면 이 메시지가 다음 테스트 중에 도착해서 그 테스트의 숫자를 바꿔요
+		waitUpTo10s().until(() -> notification.attemptsFor(borrowed.eventId()) == 1 && notification.attemptsFor(returned.eventId()) == 1);
 	}
 
 	@Test
 	void 계속_실패하면_재시도_후_DLT() throws Exception {
-		producer.send(LoanEvent.of(LoanEvent.Type.BORROWED, NotificationConsumer.BROKEN_MEMBER, 2)).get();
+		LoanEvent event = LoanEvent.of(LoanEvent.Type.BORROWED, NotificationConsumer.BROKEN_MEMBER, 2);
+		producer.send(event).get();
 
-		waitUpTo10s().untilAsserted(() -> assertThat(deadLetters.deadLetters()).hasSize(1));
-		assertThat(notification.attempts()).as("처음 1번 + 재시도 2번").isEqualTo(3);
-		assertThat(deadLetters.deadLetters().get(0).reason()).contains("메일 서버가");
+		DeadLetterConsumer.DeadLetter dead = waitUpTo10s().until(() -> deadLetterOf(event), java.util.Objects::nonNull);
+		assertThat(notification.attemptsFor(event.eventId())).as("처음 1번 + 재시도 2번").isEqualTo(3);
+		assertThat(dead.reason()).contains("메일 서버가");
 	}
 
 	@Test
 	void 잘못된_데이터는_재시도_없이_DLT() throws Exception {
-		producer.send(LoanEvent.of(LoanEvent.Type.BORROWED, 2, 0)).get();
+		LoanEvent event = LoanEvent.of(LoanEvent.Type.BORROWED, 2, 0);
+		producer.send(event).get();
 
-		waitUpTo10s().untilAsserted(() -> assertThat(deadLetters.deadLetters()).hasSize(1));
-		assertThat(notification.attempts()).isEqualTo(1);
+		waitUpTo10s().until(() -> deadLetterOf(event), java.util.Objects::nonNull);
+		assertThat(notification.attemptsFor(event.eventId())).isEqualTo(1);
 	}
 
 	@Test
@@ -94,8 +108,8 @@ class KafkaCourseTest {
 		producer.send(event).get();
 		producer.send(event).get();
 
-		waitUpTo10s().untilAsserted(() -> assertThat(notification.attempts()).isEqualTo(2));
-		assertThat(notification.sent()).hasSize(1);
+		waitUpTo10s().until(() -> notification.attemptsFor(event.eventId()) == 2);
+		assertThat(notification.sent()).containsOnlyOnce("4번 회원님, 1번 책 대출 완료");
 		assertThat(stats.borrowsPerBook()).as("통계는 멱등하지 않아서 두 번 셈 (7장)").containsEntry(1L, 2);
 	}
 
@@ -104,7 +118,7 @@ class KafkaCourseTest {
 		outboxService.borrow(new LoanRequest(2L, 5L));
 		waitUpTo10s().untilAsserted(() -> {
 			assertThat(outboxService.unsentCount()).isZero();
-			assertThat(notification.sent()).containsExactly("2번 회원님, 5번 책 대출 완료");
+			assertThat(notification.sent()).contains("2번 회원님, 5번 책 대출 완료");
 		});
 	}
 }
